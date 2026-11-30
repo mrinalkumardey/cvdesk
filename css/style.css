@@ -1873,6 +1873,24 @@ button {
   white-space: normal;
 }
 
+/* Column wrappers. On phones the policy and support blocks sit side by side, so
+   each one carries its own muted label; the labels stay hidden on desktop to
+   keep the existing three-column layout unchanged. */
+.footer__col {
+  min-width: 0;
+}
+
+.footer__label {
+  display: none;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
 .footer__note {
   margin-top: 8px;
   max-width: 36ch;
@@ -3295,6 +3313,68 @@ body.sheet-open .toasts {
 
   .doc__card {
     padding: 30px 34px 34px;
+  }
+}
+
+/* Phones: two tidy columns (Policies | Support) under a full-width brand row,
+   lighter link weights, and room at the end for the fixed Continue bar. */
+@media (max-width: 767px) {
+  body:not(.page-legal) {
+    /* The footer reserves the bar's height itself, so the page-level gap would
+       only add dead space at the very bottom. Policy pages already use 0. */
+    padding-bottom: 0;
+  }
+
+  .footer {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px 16px;
+    padding: 18px 14px 16px;
+    text-align: left;
+  }
+
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer__note {
+    max-width: none;
+  }
+
+  .footer__label {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .footer__links {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .footer__links a {
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .footer__support {
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .footer__contact {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .footer__legal {
+    padding-bottom: 10px;
+    text-align: left;
   }
 }
 

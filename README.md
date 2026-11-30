@@ -99,6 +99,10 @@ modal.
 - A site footer links **Contact**, **Privacy**, **Terms** and the refund policy,
   shows the support email, phone, hours and registered address, and sits clear of
   the fixed wizard bar. The brand mark is the real `logo.png` icon at 36px.
+  Below 768px the brand sits on its own row and the policy links and support
+  details pair into a compact two-column grid under muted **Policies** /
+  **Support** labels; the footer reserves the bar's height (plus the phone's
+  safe-area inset) so nothing is crowded when scrolled to the bottom.
 
 ## Policies, pricing & refunds
 

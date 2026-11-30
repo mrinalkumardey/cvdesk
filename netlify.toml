@@ -1,0 +1,10 @@
+[build]
+  publish = "."
+
+# DEMO_MODE is still enabled: keep the public test deployment out of search
+# results until the paid Razorpay/Supabase flow is live. Remove this header
+# block when the production payment flow takes over.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

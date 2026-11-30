@@ -1,0 +1,963 @@
+/* ==========================================================================
+   CVDesk — A4 CV templates (print accurate)
+   Rules:
+   • 210mm × 297mm sheet, 10–12mm base padding; the fit guard tightens it for
+     very long CVs so everything stays on one page.
+   • Only flexbox / tables / absolute positioning. No CSS grid, no sticky,
+     no filters — html2canvas (used for the paid PDF) cannot render those.
+   • All type sizes are in `em` so the density/fill classes can scale a long or
+     short CV proportionally without breaking the millimetre grid.
+   ========================================================================== */
+
+.cv-page {
+  --cv-fs: 10pt;
+  --cv-pad-y: 11mm;
+  --cv-pad-x: 12mm;
+  --cv-main-x: 9mm;
+  --cv-side-y: 11mm;
+  --cv-side-x: 6.5mm;
+  /* Comfort tokens. preview-guard.js raises these through .cv--f1 / .cv--f2
+     when a CV is short, so the sheet fills without abandoning the mm grid. */
+  --cv-sec-gap: 4mm;
+  --cv-entry-gap: 2.6mm;
+  --cv-job-gap: 3mm;
+  --cv-th-pad-y: 1.2mm;
+  --cv-td-pad-y: 1.3mm;
+  --cv-comp-pad-y: 1.2mm;
+  --cv-head-pad: 3mm;
+  --cv-bullet-gap: 0.6mm;
+  --cv-h2-gap: 1.6mm;
+  --cv-h2-pad: 0.9mm;
+  --cv-list-gap: 0.8mm;
+  --cv-decl-pad: 2mm;
+  --cv-sign-gap: 2.6mm;
+  --cv-ex-sign-gap: 3mm;
+  --cv-side-gap: 1.8mm;
+  --cv-side-item-gap: 0.9mm;
+  --cv-side-h2-gap: 5mm;
+  --cv-photo-gap: 5mm;
+  --cv-photo-fr: 26mm;
+  --cv-photo-gd: 30mm;
+  --cv-photo-ex-w: 24mm;
+  --cv-photo-ex-h: 28mm;
+  --cv-card-pad: 4mm;
+  --cv-chip-pad-y: 0.7mm;
+  --cv-ink: #111827;
+  --cv-muted: #4b5563;
+  --cv-line: #d1d5db;
+  /* Fallback palette (Violet Sunrise). The resolved .cv-palette--* class in
+     css/palettes.css overrides every colour token for the chosen theme. */
+  --cv-accent: #4338ca;
+  --cv-accent-2: #c2410c;
+  --cv-accent-3: #d97706;
+  --cv-tint: #f5f3ff;
+  --cv-tint-2: #fff7ed;
+  --cv-zebra: #faf5ff;
+  --cv-panel-border: #ddd6fe;
+  --cv-date: #c2410c;
+  --cv-table-head-bg: #ede9fe;
+  --cv-table-head-ink: #3730a3;
+  --cv-head-bg: #f7f5ff;
+  --cv-head-border: #ddd6fe;
+  --cv-head-rule: #c2410c;
+  --cv-head-ink: #312e81;
+  --cv-head-accent: #c2410c;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #1e1b4b;
+  --cv-head-sep: #ea580c;
+  --cv-photo-ring: #f59e0b;
+  --cv-photo-bg: #ede9fe;
+  --cv-side-bg: #f5f3ff;
+  --cv-side-border: #4338ca;
+  --cv-side-heading: #b45309;
+  --cv-side-heading-line: #ddd6fe;
+  --cv-side-label: #4338ca;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #ddd6fe;
+  --cv-side-chip-ink: #3730a3;
+  --cv-side-chip-bar: #f59e0b;
+  --cv-bar-bg: #ede9fe;
+  --cv-bar-ink: #3730a3;
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  padding: var(--cv-pad-y) var(--cv-pad-x);
+  background: #ffffff;
+  color: var(--cv-ink);
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--cv-fs);
+  line-height: 1.42;
+  overflow-wrap: break-word;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.cv-page * {
+  box-sizing: border-box;
+}
+
+/* Density steps applied by preview-guard.js when content is too tall. Each step
+   overrides the full comfort token set, so only the chosen class is applied. */
+.cv-page.cv--d1 {
+  --cv-fs: 9.5pt;
+  --cv-pad-y: 10mm;
+  --cv-pad-x: 11mm;
+  --cv-main-x: 8mm;
+  --cv-side-y: 10mm;
+  --cv-sec-gap: 3.4mm;
+  --cv-entry-gap: 2.2mm;
+  --cv-job-gap: 2.5mm;
+  --cv-th-pad-y: 1mm;
+  --cv-td-pad-y: 1.1mm;
+  --cv-comp-pad-y: 1mm;
+  --cv-head-pad: 2.6mm;
+  --cv-bullet-gap: 0.45mm;
+  --cv-h2-gap: 1.3mm;
+  --cv-h2-pad: 0.75mm;
+  --cv-list-gap: 0.65mm;
+  --cv-decl-pad: 1.6mm;
+  --cv-sign-gap: 2.1mm;
+  --cv-ex-sign-gap: 2.5mm;
+  --cv-side-gap: 1.4mm;
+  --cv-side-item-gap: 0.7mm;
+  --cv-side-h2-gap: 4.2mm;
+  --cv-photo-gap: 4mm;
+  --cv-photo-fr: 24mm;
+  --cv-photo-gd: 28mm;
+  --cv-photo-ex-w: 22mm;
+  --cv-photo-ex-h: 26mm;
+  --cv-card-pad: 2.8mm;
+  --cv-chip-pad-y: 0.5mm;
+  line-height: 1.38;
+}
+
+.cv-page.cv--d2 {
+  --cv-fs: 9pt;
+  --cv-pad-y: 9mm;
+  --cv-pad-x: 10mm;
+  --cv-main-x: 7mm;
+  --cv-side-y: 9mm;
+  --cv-sec-gap: 2.9mm;
+  --cv-entry-gap: 1.9mm;
+  --cv-job-gap: 2.1mm;
+  --cv-th-pad-y: 0.85mm;
+  --cv-td-pad-y: 0.95mm;
+  --cv-comp-pad-y: 0.85mm;
+  --cv-head-pad: 2.2mm;
+  --cv-bullet-gap: 0.3mm;
+  --cv-h2-gap: 1.1mm;
+  --cv-h2-pad: 0.6mm;
+  --cv-list-gap: 0.5mm;
+  --cv-decl-pad: 1.3mm;
+  --cv-sign-gap: 1.7mm;
+  --cv-ex-sign-gap: 2mm;
+  --cv-side-gap: 1.1mm;
+  --cv-side-item-gap: 0.55mm;
+  --cv-side-h2-gap: 3.4mm;
+  --cv-photo-gap: 3mm;
+  --cv-photo-fr: 22mm;
+  --cv-photo-gd: 26mm;
+  --cv-photo-ex-w: 20mm;
+  --cv-photo-ex-h: 24mm;
+  --cv-card-pad: 1.8mm;
+  --cv-chip-pad-y: 0.3mm;
+  line-height: 1.35;
+}
+
+.cv-page.cv--d3 {
+  --cv-fs: 8.4pt;
+  --cv-pad-y: 6mm;
+  --cv-pad-x: 8.5mm;
+  --cv-main-x: 4.5mm;
+  --cv-side-y: 7mm;
+  --cv-sec-gap: 1.8mm;
+  --cv-entry-gap: 1mm;
+  --cv-job-gap: 1.2mm;
+  --cv-th-pad-y: 0.5mm;
+  --cv-td-pad-y: 0.6mm;
+  --cv-comp-pad-y: 0.5mm;
+  --cv-head-pad: 1.2mm;
+  --cv-bullet-gap: 0.05mm;
+  --cv-h2-gap: 0.8mm;
+  --cv-h2-pad: 0.4mm;
+  --cv-list-gap: 0.3mm;
+  --cv-decl-pad: 0.8mm;
+  --cv-sign-gap: 1.2mm;
+  --cv-ex-sign-gap: 1.4mm;
+  --cv-side-gap: 0.5mm;
+  --cv-side-item-gap: 0.2mm;
+  --cv-side-h2-gap: 2.2mm;
+  --cv-photo-gap: 2mm;
+  --cv-photo-fr: 18mm;
+  --cv-photo-gd: 20mm;
+  --cv-photo-ex-w: 16mm;
+  --cv-photo-ex-h: 20mm;
+  --cv-card-pad: 0.8mm;
+  --cv-chip-pad-y: 0.15mm;
+  line-height: 1.24;
+}
+
+/* Fill steps applied by preview-guard.js when content is short. Only one of
+   .cv--d* / .cv--f* is ever present; the guard measures the real content
+   height and keeps the fullest state that still leaves breathing room. */
+.cv-page.cv--f1 {
+  --cv-fs: 10.3pt;
+  --cv-main-x: 9.5mm;
+  --cv-sec-gap: 5.2mm;
+  --cv-entry-gap: 3.4mm;
+  --cv-job-gap: 3.7mm;
+  --cv-th-pad-y: 1.6mm;
+  --cv-td-pad-y: 1.7mm;
+  --cv-comp-pad-y: 1.6mm;
+  --cv-head-pad: 4mm;
+  --cv-bullet-gap: 0.9mm;
+  --cv-h2-gap: 2mm;
+  --cv-h2-pad: 1.1mm;
+  --cv-list-gap: 1.1mm;
+  --cv-decl-pad: 2.4mm;
+  --cv-sign-gap: 3.2mm;
+  --cv-ex-sign-gap: 3.6mm;
+  --cv-side-gap: 2.4mm;
+  --cv-side-item-gap: 1.3mm;
+  --cv-side-h2-gap: 5.8mm;
+  --cv-photo-gap: 6mm;
+  --cv-photo-fr: 27.5mm;
+  --cv-photo-gd: 31mm;
+  --cv-photo-ex-w: 25.5mm;
+  --cv-photo-ex-h: 29.5mm;
+  --cv-card-pad: 4.6mm;
+  --cv-chip-pad-y: 0.9mm;
+  line-height: 1.46;
+}
+
+.cv-page.cv--f2 {
+  --cv-fs: 10.6pt;
+  --cv-main-x: 10mm;
+  --cv-sec-gap: 6.4mm;
+  --cv-entry-gap: 4.2mm;
+  --cv-job-gap: 4.4mm;
+  --cv-th-pad-y: 2mm;
+  --cv-td-pad-y: 2.1mm;
+  --cv-comp-pad-y: 2mm;
+  --cv-head-pad: 5mm;
+  --cv-bullet-gap: 1.2mm;
+  --cv-h2-gap: 2.4mm;
+  --cv-h2-pad: 1.3mm;
+  --cv-list-gap: 1.4mm;
+  --cv-decl-pad: 2.8mm;
+  --cv-sign-gap: 3.8mm;
+  --cv-ex-sign-gap: 4.2mm;
+  --cv-side-gap: 3mm;
+  --cv-side-item-gap: 1.7mm;
+  --cv-side-h2-gap: 6.6mm;
+  --cv-photo-gap: 7mm;
+  --cv-photo-fr: 29mm;
+  --cv-photo-gd: 32mm;
+  --cv-photo-ex-w: 27mm;
+  --cv-photo-ex-h: 31mm;
+  --cv-card-pad: 5.2mm;
+  --cv-chip-pad-y: 1.1mm;
+  line-height: 1.5;
+}
+
+/* Temporary measuring state toggled by preview-guard.js for one synchronous
+   layout read, then removed. Zeroing the pinned A4 heights exposes the true
+   content height without changing the printed sheet. */
+.cv-page.cv--measure,
+.cv-page.cv--measure .gd-side {
+  min-height: 0 !important;
+}
+
+/* ------------------------------- shared parts ------------------------------ */
+
+.cv-sec {
+  margin-top: var(--cv-sec-gap);
+}
+
+.cv-h2 {
+  margin: 0 0 var(--cv-h2-gap);
+  padding: 0 2.4mm var(--cv-h2-pad);
+  border: 0;
+  border-left: 1.4mm solid var(--cv-accent-2);
+  border-bottom: 0.3mm solid var(--cv-panel-border);
+  border-radius: 0 1.4mm 1.4mm 0;
+  background: var(--cv-tint);
+  color: var(--cv-accent);
+  font-size: 0.92em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.cv-text {
+  margin: 0;
+  color: #1f2937;
+  font-size: 0.93em;
+}
+
+.cv-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  font-size: 0.9em;
+  color: #1f2937;
+}
+
+.cv-inline .cv-sep {
+  padding: 0 1.6mm;
+  color: var(--cv-accent);
+}
+
+.cv-bullets {
+  margin: var(--cv-list-gap) 0 0;
+  padding-left: 4.4mm;
+}
+
+.cv-bullets li {
+  margin-bottom: var(--cv-bullet-gap);
+  font-size: 0.9em;
+  color: #1f2937;
+}
+
+.cv-entry {
+  margin-bottom: var(--cv-entry-gap);
+  padding-left: 3mm;
+  border-left: 0.8mm solid var(--cv-accent-2);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.cv-entry:last-child {
+  margin-bottom: 0;
+}
+
+.cv-entry__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+}
+
+.cv-entry__title {
+  font-size: 0.98em;
+  font-weight: 700;
+  color: #0b1220;
+}
+
+.cv-entry__dates {
+  flex: 0 0 auto;
+  color: var(--cv-date);
+  font-size: 0.8em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cv-entry__org {
+  color: var(--cv-accent);
+  font-size: 0.88em;
+  font-weight: 600;
+}
+
+.cv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86em;
+}
+
+.cv-table th {
+  padding: var(--cv-th-pad-y) 1.6mm;
+  border-bottom: 0.3mm solid var(--cv-accent-3);
+  background: var(--cv-table-head-bg);
+  color: var(--cv-table-head-ink);
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.cv-table td {
+  padding: var(--cv-td-pad-y) 1.6mm;
+  border-bottom: 0.2mm solid var(--cv-panel-border);
+  color: #334155;
+  vertical-align: top;
+}
+
+.cv-table tbody tr:nth-child(even) td {
+  background: var(--cv-zebra);
+}
+
+.cv-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.cv-decl {
+  margin-top: var(--cv-sec-gap);
+  padding: var(--cv-decl-pad) 3mm 0.8mm;
+  border: 0;
+  border-left: 1.4mm solid var(--cv-accent-2);
+  border-radius: 0 1.6mm 1.6mm 0;
+  background: var(--cv-tint-2);
+  break-inside: avoid;
+}
+
+.cv-decl p {
+  margin: 0;
+  color: #334155;
+  font-size: 0.86em;
+  line-height: 1.45;
+}
+
+.cv-decl__sign {
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  margin-top: var(--cv-sign-gap);
+  color: #475569;
+  font-size: 0.84em;
+}
+
+.cv-decl__sign strong {
+  color: var(--cv-accent);
+  font-weight: 700;
+}
+
+/* ========================== 1. FRESHER CLEAN (₹15) ======================== */
+
+.fr-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8mm;
+  padding: var(--cv-card-pad);
+  border: 0.3mm solid var(--cv-head-border);
+  border-left: 2mm solid var(--cv-accent);
+  border-bottom: 0.8mm solid var(--cv-head-rule);
+  border-radius: 3mm;
+  background: var(--cv-head-bg);
+  color: var(--cv-head-soft);
+}
+
+.fr-head__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fr-name {
+  margin: 0;
+  color: var(--cv-head-ink);
+  font-size: 2.05em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.fr-role {
+  margin: 1.4mm 0 0;
+  color: var(--cv-head-accent);
+  font-size: 0.88em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.fr-contact {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1.8mm 0 0;
+  color: var(--cv-head-soft);
+  font-size: 0.84em;
+}
+
+.fr-contact .cv-sep {
+  padding: 0 1.4mm;
+  color: var(--cv-head-sep);
+}
+
+.fr-details,
+.fr-address {
+  margin: 1.2mm 0 0;
+  color: var(--cv-head-soft);
+  font-size: 0.8em;
+  line-height: 1.4;
+}
+
+.fr-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6mm;
+}
+
+.fr-details strong,
+.fr-address strong {
+  color: var(--cv-head-strong);
+  font-weight: 600;
+}
+
+.fr-details .cv-sep {
+  padding: 0 1.2mm;
+  color: var(--cv-head-sep);
+}
+
+.fr-photo {
+  flex: 0 0 auto;
+  width: var(--cv-photo-fr);
+  height: var(--cv-photo-fr);
+  overflow: hidden;
+  border: 0.8mm solid var(--cv-photo-ring);
+  border-radius: 2.5mm;
+  background: var(--cv-photo-bg);
+  box-shadow: 0 0 0 1mm var(--cv-photo-bg);
+}
+
+.cv-fresher .cv-inline {
+  gap: 1mm 1.5mm;
+  align-items: center;
+}
+
+.cv-fresher .cv-inline > span:not(.cv-sep) {
+  display: inline-block;
+  padding: var(--cv-chip-pad-y) 2.2mm;
+  border: 0.2mm solid var(--cv-panel-border);
+  border-radius: 999px;
+  background: var(--cv-tint);
+  color: var(--cv-accent);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cv-fresher .cv-inline .cv-sep {
+  display: none;
+}
+
+.fr-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fr-skills {
+  margin: 0;
+}
+
+/* ========================= 2. STRUCTURED PRO (₹20) ======================== */
+
+.cv-grid {
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+}
+
+.gd-side {
+  flex: 0 0 32%;
+  width: 32%;
+  /* Flex children stretch to the content height, not to the container's
+     min-height, so pin the tinted column to the full A4 sheet explicitly. */
+  min-height: 297mm;
+  padding: var(--cv-side-y) var(--cv-side-x);
+  border-left: 2mm solid var(--cv-side-border);
+  border-right: 1.2mm solid var(--cv-side-border);
+  background: var(--cv-side-bg);
+  color: var(--cv-side-soft);
+}
+
+.gd-main {
+  flex: 0 0 68%;
+  width: 68%;
+  padding: var(--cv-pad-y) var(--cv-main-x);
+}
+
+.gd-photo {
+  width: var(--cv-photo-gd);
+  height: var(--cv-photo-gd);
+  margin: 0 auto var(--cv-photo-gap);
+  overflow: hidden;
+  border: 0.8mm solid var(--cv-photo-ring);
+  border-radius: 50%;
+  background: var(--cv-photo-bg);
+  box-shadow: 0 0 0 1mm #ffffff;
+}
+
+.gd-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gd-side-h2 {
+  margin: var(--cv-side-h2-gap) 0 var(--cv-side-gap);
+  padding-bottom: 1mm;
+  border-bottom: 0.2mm solid var(--cv-side-heading-line);
+  color: var(--cv-side-heading);
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.gd-side-h2:first-child {
+  margin-top: 0;
+}
+
+.gd-contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cv-side-gap);
+}
+
+.gd-contact__label {
+  display: block;
+  color: var(--cv-side-label);
+  font-size: 0.72em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gd-contact__value {
+  display: block;
+  color: var(--cv-side-soft);
+  font-size: 0.82em;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.gd-side-list {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.gd-side-list li {
+  margin-bottom: var(--cv-side-item-gap);
+  padding: 0.5mm 1.6mm;
+  border: 0.2mm solid var(--cv-side-chip-border);
+  border-left: 0.8mm solid var(--cv-side-chip-bar);
+  border-radius: 1mm;
+  background: var(--cv-side-chip-bg);
+  color: var(--cv-side-chip-ink);
+  font-size: 0.84em;
+}
+
+.gd-lang {
+  margin: 0;
+}
+
+.gd-lang-row {
+  margin-bottom: var(--cv-side-item-gap);
+  padding: 0.6mm 1.6mm;
+  border: 0.2mm solid var(--cv-side-chip-border);
+  border-left: 0.8mm solid var(--cv-side-chip-bar);
+  border-radius: 1mm;
+  background: var(--cv-side-chip-bg);
+  color: var(--cv-side-chip-ink);
+  font-size: 0.84em;
+}
+
+.gd-head {
+  margin-bottom: var(--cv-head-pad);
+  padding: var(--cv-card-pad) 3.2mm;
+  border: 0.3mm solid var(--cv-head-border);
+  border-left: 1.6mm solid var(--cv-accent);
+  border-radius: 0 2mm 2mm 0;
+  background: var(--cv-head-bg);
+}
+
+.gd-name {
+  margin: 0;
+  color: var(--cv-head-ink);
+  font-size: 2.1em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+}
+
+.gd-role {
+  margin: 1.2mm 0 0;
+  color: var(--cv-head-accent);
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ======================= 3. EXECUTIVE EXPERIENCE (₹25) ==================== */
+
+.ex-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6mm;
+  padding: var(--cv-card-pad) 3.2mm;
+  border: 0.3mm solid var(--cv-head-border);
+  border-left: 2mm solid var(--cv-accent);
+  border-bottom: 0.8mm solid var(--cv-head-rule);
+  border-radius: 3mm;
+  background: var(--cv-head-bg);
+  color: var(--cv-head-soft);
+}
+
+.ex-photo {
+  flex: 0 0 auto;
+  width: var(--cv-photo-ex-w);
+  height: var(--cv-photo-ex-h);
+  overflow: hidden;
+  border: 0.8mm solid var(--cv-photo-ring);
+  background: var(--cv-photo-bg);
+  box-shadow: 0 0 0 1mm #ffffff;
+}
+
+.ex-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ex-id {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 1mm;
+}
+
+.ex-name {
+  margin: 0;
+  color: var(--cv-head-ink);
+  font-size: 1.95em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.ex-role {
+  margin: 1.4mm 0 0;
+  color: var(--cv-head-accent);
+  font-size: 0.96em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ex-contact {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 2mm;
+  color: var(--cv-head-soft);
+  font-size: 0.82em;
+}
+
+.ex-contact .cv-sep {
+  padding: 0 1.4mm;
+  color: var(--cv-head-sep);
+}
+
+.ex-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6mm;
+  margin: 1.2mm 0 0;
+  color: var(--cv-head-soft);
+  font-size: 0.8em;
+  line-height: 1.4;
+}
+
+.ex-details strong {
+  color: var(--cv-head-strong);
+  font-weight: 600;
+}
+
+.ex-details--address {
+  display: block;
+}
+
+.ex-details .cv-sep {
+  padding: 0 1.2mm;
+  color: var(--cv-head-sep);
+}
+
+.ex-bar {
+  margin-top: var(--cv-sec-gap);
+  padding: 1.4mm 2.8mm;
+  border-left: 2mm solid var(--cv-accent-3);
+  border-radius: 1mm;
+  background: var(--cv-bar-bg);
+  color: var(--cv-bar-ink);
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.ex-comp {
+  width: 100%;
+  margin-top: 2mm;
+  border-collapse: collapse;
+}
+
+.ex-comp td {
+  width: 33.333%;
+  padding: var(--cv-comp-pad-y) 2mm;
+  border: 0.2mm solid var(--cv-panel-border);
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.84em;
+  vertical-align: top;
+}
+
+.ex-comp tbody tr:nth-child(odd) td {
+  background: var(--cv-zebra);
+}
+
+.ex-comp td:empty {
+  background: var(--cv-tint);
+}
+
+.ex-job {
+  margin-bottom: var(--cv-job-gap);
+  padding-left: 3mm;
+  border-left: 0.8mm solid var(--cv-accent-2);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ex-job:last-child {
+  margin-bottom: 0;
+}
+
+.ex-job__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+}
+
+.ex-job__title {
+  color: #0b1220;
+  font-size: 1em;
+  font-weight: 700;
+}
+
+.ex-job__dates {
+  flex: 0 0 auto;
+  color: var(--cv-date);
+  font-size: 0.8em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ex-job__org {
+  color: var(--cv-accent);
+  font-size: 0.88em;
+  font-style: italic;
+  font-weight: 600;
+}
+
+.ex-sig {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8mm;
+  margin-top: var(--cv-ex-sign-gap);
+}
+
+.ex-sig__line {
+  width: 46mm;
+  padding-top: 1mm;
+  border-top: 0.3mm solid var(--cv-accent-3);
+  color: var(--cv-accent);
+  font-size: 0.8em;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cv-exec .cv-h2 {
+  letter-spacing: 0.16em;
+}
+
+.cv-exec .cv-inline {
+  gap: 1mm 1.5mm;
+  align-items: center;
+}
+
+.cv-exec .cv-inline > span:not(.cv-sep) {
+  display: inline-block;
+  padding: var(--cv-chip-pad-y) 2.2mm;
+  border: 0.2mm solid var(--cv-panel-border);
+  border-radius: 999px;
+  background: var(--cv-tint);
+  color: var(--cv-accent);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cv-exec .cv-inline .cv-sep {
+  display: none;
+}
+
+/* ---------------------------------- print --------------------------------- */
+/* Ctrl+P prints whatever A4 page is mounted in .render-host (CVDesk mounts
+   the paid CV there after payment). The paid PDF path uses html2canvas + jsPDF. */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  body > *:not(.render-host) {
+    display: none !important;
+  }
+
+  .render-host {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: 210mm !important;
+    background: #ffffff !important;
+  }
+
+  .render-host:empty {
+    display: none !important;
+  }
+
+  .cv-page {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .cv-page,
+  .cv-page * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cv-entry,
+  .ex-job,
+  .cv-decl {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .cv-h2,
+  .ex-bar {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

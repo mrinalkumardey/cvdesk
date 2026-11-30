@@ -1,0 +1,9 @@
+# Local environment and secrets
+.env
+.env.*
+node_modules/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,181 @@
+/* ==========================================================================
+   CVDesk — printable CV colour palettes
+   All palettes are light-panel + dark-text + thin saturated accents, so they
+   stay crisp on paper and in the html2canvas PDF raster. Loaded after
+   css/templates.css so the selected palette always wins over template defaults.
+   ========================================================================== */
+
+.cv-palette--violet {
+  --cv-accent: #4338ca;
+  --cv-accent-2: #c2410c;
+  --cv-accent-3: #d97706;
+  --cv-tint: #f5f3ff;
+  --cv-tint-2: #fff7ed;
+  --cv-zebra: #faf5ff;
+  --cv-panel-border: #ddd6fe;
+  --cv-date: #c2410c;
+  --cv-table-head-bg: #ede9fe;
+  --cv-table-head-ink: #3730a3;
+  --cv-head-bg: #f7f5ff;
+  --cv-head-border: #ddd6fe;
+  --cv-head-rule: #c2410c;
+  --cv-head-ink: #312e81;
+  --cv-head-accent: #c2410c;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #1e1b4b;
+  --cv-head-sep: #ea580c;
+  --cv-photo-ring: #f59e0b;
+  --cv-photo-bg: #ede9fe;
+  --cv-side-bg: #f5f3ff;
+  --cv-side-border: #4338ca;
+  --cv-side-heading: #b45309;
+  --cv-side-heading-line: #ddd6fe;
+  --cv-side-label: #4338ca;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #ddd6fe;
+  --cv-side-chip-ink: #3730a3;
+  --cv-side-chip-bar: #f59e0b;
+  --cv-bar-bg: #ede9fe;
+  --cv-bar-ink: #3730a3;
+}
+
+.cv-palette--emerald {
+  --cv-accent: #0f766e;
+  --cv-accent-2: #b45309;
+  --cv-accent-3: #d97706;
+  --cv-tint: #ccfbf1;
+  --cv-tint-2: #fffbeb;
+  --cv-zebra: #f0fdfa;
+  --cv-panel-border: #99f6e4;
+  --cv-date: #b45309;
+  --cv-table-head-bg: #ccfbf1;
+  --cv-table-head-ink: #115e59;
+  --cv-head-bg: #fffbeb;
+  --cv-head-border: #fde68a;
+  --cv-head-rule: #0f766e;
+  --cv-head-ink: #0f3f3a;
+  --cv-head-accent: #b45309;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #0f3f3a;
+  --cv-head-sep: #b45309;
+  --cv-photo-ring: #f59e0b;
+  --cv-photo-bg: #ccfbf1;
+  --cv-side-bg: #f0fdfa;
+  --cv-side-border: #0f766e;
+  --cv-side-heading: #b45309;
+  --cv-side-heading-line: #99f6e4;
+  --cv-side-label: #0f766e;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #a7f3d0;
+  --cv-side-chip-ink: #115e59;
+  --cv-side-chip-bar: #f59e0b;
+  --cv-bar-bg: #ccfbf1;
+  --cv-bar-ink: #115e59;
+}
+
+.cv-palette--midnight {
+  --cv-accent: #1e3a8a;
+  --cv-accent-2: #b45309;
+  --cv-accent-3: #d97706;
+  --cv-tint: #eff6ff;
+  --cv-tint-2: #fffbeb;
+  --cv-zebra: #eff6ff;
+  --cv-panel-border: #bfdbfe;
+  --cv-date: #b45309;
+  --cv-table-head-bg: #dbeafe;
+  --cv-table-head-ink: #1e3a8a;
+  --cv-head-bg: #f8fafc;
+  --cv-head-border: #bfdbfe;
+  --cv-head-rule: #d97706;
+  --cv-head-ink: #0f172a;
+  --cv-head-accent: #b45309;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #0f172a;
+  --cv-head-sep: #b45309;
+  --cv-photo-ring: #f59e0b;
+  --cv-photo-bg: #dbeafe;
+  --cv-side-bg: #eff6ff;
+  --cv-side-border: #1e3a8a;
+  --cv-side-heading: #b45309;
+  --cv-side-heading-line: #bfdbfe;
+  --cv-side-label: #1e3a8a;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #bfdbfe;
+  --cv-side-chip-ink: #1e3a8a;
+  --cv-side-chip-bar: #d97706;
+  --cv-bar-bg: #dbeafe;
+  --cv-bar-ink: #1e3a8a;
+}
+
+.cv-palette--rose {
+  --cv-accent: #9f1239;
+  --cv-accent-2: #b45309;
+  --cv-accent-3: #d97706;
+  --cv-tint: #fff1f2;
+  --cv-tint-2: #fff7ed;
+  --cv-zebra: #fff1f2;
+  --cv-panel-border: #fecdd3;
+  --cv-date: #9f1239;
+  --cv-table-head-bg: #ffe4e6;
+  --cv-table-head-ink: #881337;
+  --cv-head-bg: #fff1f2;
+  --cv-head-border: #fecdd3;
+  --cv-head-rule: #be123c;
+  --cv-head-ink: #881337;
+  --cv-head-accent: #b45309;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #881337;
+  --cv-head-sep: #be123c;
+  --cv-photo-ring: #f59e0b;
+  --cv-photo-bg: #ffe4e6;
+  --cv-side-bg: #fff1f2;
+  --cv-side-border: #9f1239;
+  --cv-side-heading: #b45309;
+  --cv-side-heading-line: #fecdd3;
+  --cv-side-label: #9f1239;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #fecdd3;
+  --cv-side-chip-ink: #9f1239;
+  --cv-side-chip-bar: #f59e0b;
+  --cv-bar-bg: #ffe4e6;
+  --cv-bar-ink: #9f1239;
+}
+
+.cv-palette--sandstone {
+  --cv-accent: #9a3412;
+  --cv-accent-2: #4d7c0f;
+  --cv-accent-3: #ca8a04;
+  --cv-tint: #fff7ed;
+  --cv-tint-2: #fffbeb;
+  --cv-zebra: #fff7ed;
+  --cv-panel-border: #fed7aa;
+  --cv-date: #9a3412;
+  --cv-table-head-bg: #ffedd5;
+  --cv-table-head-ink: #7c2d12;
+  --cv-head-bg: #fff7ed;
+  --cv-head-border: #fed7aa;
+  --cv-head-rule: #4d7c0f;
+  --cv-head-ink: #7c2d12;
+  --cv-head-accent: #4d7c0f;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #7c2d12;
+  --cv-head-sep: #9a3412;
+  --cv-photo-ring: #ca8a04;
+  --cv-photo-bg: #ffedd5;
+  --cv-side-bg: #fff7ed;
+  --cv-side-border: #9a3412;
+  --cv-side-heading: #4d7c0f;
+  --cv-side-heading-line: #fed7aa;
+  --cv-side-label: #9a3412;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #fed7aa;
+  --cv-side-chip-ink: #7c2d12;
+  --cv-side-chip-bar: #ca8a04;
+  --cv-bar-bg: #ffedd5;
+  --cv-bar-ink: #7c2d12;
+}

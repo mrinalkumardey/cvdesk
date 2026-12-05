@@ -3846,9 +3846,17 @@ body.sheet-open .toasts {
   .hero-cta__note { text-align: right; }
 }
 
+/* The landing hero, CTA and birds belong to the first screen only. */
+body.is-form-step .hero-showcase,
+body.is-form-step .hero-cta,
+body.is-form-step .bird-flock-layer {
+  display: none;
+}
+
 /* The hero is a landing surface; hide it once a paid/locked receipt is shown. */
 body.is-locked .hero-showcase,
-body.is-locked .hero-cta {
+body.is-locked .hero-cta,
+body.is-locked .bird-flock-layer {
   display: none;
 }
 

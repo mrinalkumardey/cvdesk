@@ -961,6 +961,9 @@ function goToStep(step, { focus = true, scroll = true } = {}) {
   const index = Math.max(0, Math.min(steps.length - 1, Number(step) || 0));
   state.wizardStep = index;
 
+  // The landing hero, CTA and birds belong to the first screen only.
+  document.body.classList.toggle('is-form-step', index !== 0);
+
   steps.forEach((element) => {
     const active = Number(element.dataset.wizardStep) === index;
     element.hidden = !active;

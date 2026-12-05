@@ -499,6 +499,7 @@ function cacheElements() {
     formAlert: 'form-alert',
     btnNext: 'btn-next',
     btnBack: 'btn-back',
+    btnDetailsContinue: 'btn-continue-details',
     btnReset: 'btn-reset',
     btnResetCancel: 'btn-reset-cancel',
     btnResetConfirm: 'btn-reset-confirm',
@@ -964,6 +965,9 @@ function goToStep(step, { focus = true, scroll = true } = {}) {
   // The landing hero, CTA and birds belong to the first screen only.
   document.body.classList.toggle('is-form-step', index !== 0);
 
+  // Step 1 renders Continue inside the Details card; later steps use the fixed bar.
+  document.body.classList.toggle('is-first-step', index === 0);
+
   steps.forEach((element) => {
     const active = Number(element.dataset.wizardStep) === index;
     element.hidden = !active;
@@ -1040,6 +1044,7 @@ function bindWizard() {
 
   els.btnNext?.addEventListener('click', wizardNext);
   els.btnBack?.addEventListener('click', wizardBack);
+  els.btnDetailsContinue?.addEventListener('click', wizardNext);
 }
 
 /* ------------------------------ hero showcase ----------------------------- */

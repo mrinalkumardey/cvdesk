@@ -495,6 +495,27 @@ button {
   scroll-margin-top: calc(var(--topbar-offset) + var(--wizardbar-h) + 12px);
 }
 
+/* Step 1 puts Continue inside the Details card, right-aligned; every later step
+   keeps the fixed bottom bar. */
+.details-continue {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.details-continue__btn {
+  min-width: 160px;
+  min-height: 48px;
+}
+
+body.is-first-step .wizard__foot {
+  display: none;
+}
+
+body.is-first-step {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
 .wizard__head {
   margin-bottom: 16px;
 }

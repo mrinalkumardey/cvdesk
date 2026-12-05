@@ -5,13 +5,13 @@
  *   1. Local demo (localStorage): always available, used when CONFIG.supabase
  *      is blank. Drafts survive reloads on the same device.
  *   2. Supabase (PostgreSQL JSON column + Storage bucket): enabled by filling
- *      CONFIG.supabase.url / anonKey. Lookups go through SECURITY DEFINER RPCs
- *      so the table is never openly selectable (see README.md for the SQL).
+ *      CONFIG.supabase.url / publishableKey. Lookups go through SECURITY DEFINER
+ *      RPCs so the table is never openly selectable (see README.md for the SQL).
  *
  * Payments are verified server-side in production; this module only stores the
  * resulting record.
  */
-import { CONFIG, isSupabaseConfigured } from './config.js';
+import { CONFIG, isSupabaseConfigured, supabaseHeaders } from './config.js';
 
 const SCHEMA_VERSION = 2;
 const DRAFT_KEY = CONFIG.storageKeys.draft;
@@ -110,11 +110,7 @@ async function remoteRpc(functionName, body) {
   const base = CONFIG.supabase.url.replace(/\/+$/, '');
   const response = await fetch(`${base}/rest/v1/rpc/${functionName}`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: CONFIG.supabase.anonKey,
-      Authorization: `Bearer ${CONFIG.supabase.anonKey}`
-    },
+    headers: supabaseHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(body)
   });
 
@@ -277,12 +273,10 @@ export async function uploadPdfBlob(record, blob) {
       `${base}/storage/v1/object/${CONFIG.supabase.pdfBucket}/${encodeURI(path)}`,
       {
         method: 'POST',
-        headers: {
-          apikey: CONFIG.supabase.anonKey,
-          Authorization: `Bearer ${CONFIG.supabase.anonKey}`,
+        headers: supabaseHeaders({
           'Content-Type': 'application/pdf',
           'x-upsert': 'true'
-        },
+        }),
         body: blob
       }
     );

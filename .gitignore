@@ -3,6 +3,9 @@
 .env.*
 node_modules/
 
+# Auto-generated Supabase CLI local cache
+supabase/.temp/
+
 # OS / editor noise
 .DS_Store
 Thumbs.db

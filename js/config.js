@@ -3,7 +3,34 @@
  *
  * Everything that changes between a local demo and production lives here so the
  * feature modules stay untouched when you plug in real keys.
+ *
+ * ── Enabling live Razorpay payments (Executive layout only) ──────────────────
+ *  1. Paste your public Razorpay key id in RAZORPAY_KEY_ID below
+ *     (rzp_live_… or rzp_test_…). The key SECRET never goes in this file.
+ *  2. Paste your Supabase project URL + publishable key in
+ *     SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY (sb_publishable_…).
+ *  3. Store the secret only on the server:
+ *       supabase secrets set RAZORPAY_KEY_ID=… RAZORPAY_KEY_SECRET=…
+ *  4. Deploy the `create-order` and `verify-payment` functions (see README.md).
+ *
+ * Until all three public values above are filled, the app stays in safe demo
+ * mode automatically — no key, no accidental live charge.
  */
+
+/** Public Razorpay key id. Safe to ship; pair it with the server-side secret. */
+const RAZORPAY_KEY_ID = 'rzp_live_U7zR6cEReoY4e3';
+
+/** Supabase project that hosts the payment functions + CV records. */
+const SUPABASE_URL = 'https://mgasugatgngrlqkcmkuv.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_v1jmZ2e9n1btoStWEDn4fw_0hjImNA2';
+
+/**
+ * Live checkout turns on automatically once the three values above are filled.
+ * Force demo mode with `true` if you want to keep simulating payments even when
+ * the project is configured (useful for staging).
+ */
+const FORCE_DEMO_MODE = false;
+const LIVE_PAYMENTS_READY = Boolean(RAZORPAY_KEY_ID && SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
 
 export const CONFIG = Object.freeze({
   appName: 'CVDesk',
@@ -12,12 +39,13 @@ export const CONFIG = Object.freeze({
   currencySymbol: '₹',
 
   /**
-   * DEMO_MODE = true  → initiatePayment() simulates a successful payment after
-   *                     ~1.2s and returns a fake DEMO-… payment id.
-   * DEMO_MODE = false → the real Razorpay Checkout flow in app.js is used
-   *                     (requires CONFIG.supabase + CONFIG.razorpay).
+   * demoMode: true  → initiatePayment() simulates a success and returns DEMO-… ids.
+   * demoMode: false → the real Razorpay Checkout + server verification run.
+   *
+   * This is derived: it is only false when the Razorpay key id + Supabase URL +
+   * publishable key are all present and FORCE_DEMO_MODE is off.
    */
-  demoMode: true,
+  demoMode: FORCE_DEMO_MODE || !LIVE_PAYMENTS_READY,
 
   defaultTemplateId: 'fresher_clean',
 
@@ -45,19 +73,19 @@ export const CONFIG = Object.freeze({
   /**
    * Supabase project settings (PostgreSQL JSON + Storage bucket).
    * Leave blank to keep the demo fully local (localStorage records).
-   * The anon key is safe to ship in a static app when RLS + RPCs are set up
-   * exactly as documented in README.md.
+   * The publishable key (sb_publishable_…) is safe to ship and is sent only in
+   * the `apikey` header. RLS + RPCs must be set up as documented in README.md.
    */
   supabase: {
-    url: '',
-    anonKey: '',
+    url: SUPABASE_URL,
+    publishableKey: SUPABASE_PUBLISHABLE_KEY,
     recordsTable: 'cv_records',
     pdfBucket: 'cv-pdfs'
   },
 
-  /** Razorpay keys + Supabase Edge Functions that create/verify orders. */
+  /** Public Razorpay key id + the Supabase Edge Functions that create/verify orders. */
   razorpay: {
-    keyId: '',
+    keyId: RAZORPAY_KEY_ID,
     createOrderFn: 'create-order',
     verifyFn: 'verify-payment'
   },
@@ -77,7 +105,7 @@ export const CONFIG = Object.freeze({
     exportHeightMm: 296.4
   },
 
-  /** Watermark baked into the pre-payment raster preview. */
+  /** Watermark baked into the paid-layout preview (Executive); free layouts skip it. */
   watermark: {
     text: 'PREVIEW — NOT PAID',
     subtitle: 'CVDESK',
@@ -107,7 +135,22 @@ export const CONFIG = Object.freeze({
 });
 
 export function isSupabaseConfigured() {
-  return Boolean(CONFIG.supabase.url && CONFIG.supabase.anonKey);
+  return Boolean(CONFIG.supabase.url && CONFIG.supabase.publishableKey);
+}
+
+/**
+ * Headers for Supabase REST, RPC and Storage calls.
+ *
+ * Publishable keys (sb_publishable_…) are opaque and are sent only in the
+ * `apikey` header. A legacy JWT-shaped key is additionally sent as a Bearer
+ * token so both key formats keep working.
+ */
+export function supabaseHeaders(extra = {}) {
+  const headers = { ...extra, apikey: CONFIG.supabase.publishableKey };
+  if (String(CONFIG.supabase.publishableKey).split('.').length === 3) {
+    headers.Authorization = `Bearer ${CONFIG.supabase.publishableKey}`;
+  }
+  return headers;
 }
 
 export function isRazorpayConfigured() {

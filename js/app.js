@@ -1,16 +1,19 @@
 /**
  * CVDesk — UI state controller.
  *
- * Owns the draft, the wizard flow (template → form → preview → pay → locked),
- * validation, repeatable blocks, payments and PDF export. All rendering of the
- * CV itself is delegated to js/templates.js.
+ * Owns the draft, the wizard flow (template → form → preview → free download or
+ * paid download → locked receipt), validation, repeatable blocks, payments and
+ * PDF export. Fresher Clean and Structured Pro download free; only Executive
+ * Experience goes through payment. All rendering of the CV itself is delegated
+ * to js/templates.js.
  */
-import { CONFIG, isRazorpayConfigured } from './config.js';
+import { CONFIG, isRazorpayConfigured, supabaseHeaders } from './config.js';
 import {
   listTemplates,
   getTemplate,
   renderTemplate,
   priceLabel,
+  isFreeTemplate,
   discountPercent,
   escapeHtml
 } from './templates.js';
@@ -598,6 +601,7 @@ function init() {
   bindFormEvents();
   bindPersona();
   bindWizard();
+  initHeroShowcase();
   bindRepeaters();
   bindEducation();
   bindSkillPicker();
@@ -619,7 +623,11 @@ function init() {
   flushDraftOnUnload();
 
   if (CONFIG.demoMode) {
-    console.info('[CVDesk] DEMO_MODE is on — payments are simulated, no money moves.');
+    console.info(
+      '[CVDesk] Demo payments are on — no money moves. Fill RAZORPAY_KEY_ID, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in js/config.js, then deploy the create-order and verify-payment functions to switch the Executive layout to live Razorpay.'
+    );
+  } else {
+    console.info('[CVDesk] Live Razorpay payments are enabled for the Executive layout.');
   }
 }
 
@@ -667,38 +675,46 @@ function restoreDraft() {
 
 /* --------------------------- pricing & templates -------------------------- */
 
+/** Text shown on the preview CTA (Pay for Executive, download for free layouts). */
+function ctaLabel(template = getTemplate(state.templateId)) {
+  return isFreeTemplate(template) ? 'Download PDF — Free' : `Pay ${priceLabel(template.price)} & Download PDF`;
+}
+
+/** True when a saved/built record came from a free layout download. */
+function isFreeRecord(record) {
+  return Boolean(record) && (record.provider === 'free' || Number(record.amount) <= 0);
+}
+
 function updateOfferUI(template = getTemplate(state.templateId)) {
-  const percent = discountPercent(template);
   if (els.previewOffer) {
-    els.previewOffer.innerHTML = `Launch offer <strong>${priceLabel(
-      template.price
-    )}</strong> · regular <s>${priceLabel(template.listPrice)}</s> · ${percent}% off · taxes included`;
+    if (isFreeTemplate(template)) {
+      els.previewOffer.innerHTML =
+        '<strong>Free layout</strong> · download instantly, no payment needed';
+    } else {
+      const percent = discountPercent(template);
+      els.previewOffer.innerHTML = `Launch offer <strong>${priceLabel(
+        template.price
+      )}</strong> · regular <s>${priceLabel(template.listPrice)}</s> · ${percent}% off · taxes included`;
+    }
   }
   if (els.btnPay) {
-    els.btnPay.title = `Launch offer ${priceLabel(template.price)} (regular ${priceLabel(
-      template.listPrice
-    )}). Taxes included.`;
+    els.btnPay.title = isFreeTemplate(template)
+      ? 'Free download — no payment needed.'
+      : `Launch offer ${priceLabel(template.price)} (regular ${priceLabel(
+          template.listPrice
+        )}). Taxes included.`;
   }
 }
 
-/** Keeps the pitch's starting price in sync with the template registry. */
+/** Pitch bar: a clean, free-first promo line with no per-layout pricing. */
 function renderPitchOffer() {
   if (!els.pitchOffer) return;
-  const templates = listTemplates();
-  if (!templates.length) return;
-
-  const cheapest = templates.reduce(
-    (best, template) => (template.price < best.price ? template : best),
-    templates[0]
-  );
-  const maxDiscount = Math.max(...templates.map(discountPercent));
+  const freeCount = listTemplates().filter(isFreeTemplate).length;
+  if (!freeCount) return;
 
   els.pitchOffer.innerHTML = `
-    <span class="pitch__offer-tag">Launch offer</span>
-    <span class="pitch__offer-price">from <strong>${priceLabel(
-      cheapest.price
-    )}</strong> <s>${priceLabel(cheapest.listPrice)}</s></span>
-    <span class="pitch__offer-note">up to ${maxDiscount}% off · taxes included</span>`;
+    <span class="pitch__offer-tag">Free</span>
+    <span class="pitch__offer-price"><strong>Unlimited Download</strong></span>`;
 }
 
 function filledWorkRoles(cvData) {
@@ -790,6 +806,24 @@ function recommendTemplate(cvData) {
   return recommendationFor(cvData).templateId;
 }
 
+/** Price markup for a layout tab (Free for the free layouts). */
+function templatePriceMarkup(template) {
+  if (isFreeTemplate(template)) {
+    return '<span class="layout-tab__price layout-tab__price--free">Free</span>';
+  }
+  return `<span class="layout-tab__price">${priceLabel(template.price)} <s>${priceLabel(
+    template.listPrice
+  )}</s></span>`;
+}
+
+/** Accessible price description for a layout tab. */
+function templateAriaPrice(template) {
+  if (isFreeTemplate(template)) return 'free download';
+  return `launch offer ${priceLabel(template.price)}, regular ${priceLabel(
+    template.listPrice
+  )}, ${discountPercent(template)}% off`;
+}
+
 function renderTemplateSwitcher() {
   if (!els.previewLayouts) return;
 
@@ -798,14 +832,10 @@ function renderTemplateSwitcher() {
       (template) => `
       <button class="layout-tab" type="button" role="radio" aria-checked="false" tabindex="-1"
         id="preview-layout-${template.id}" data-template-id="${template.id}"
-        aria-label="${escapeHtml(template.name)} — launch offer ${priceLabel(
-          template.price
-        )}, regular ${priceLabel(template.listPrice)}">
+        aria-label="${escapeHtml(template.name)} — ${templateAriaPrice(template)}">
         <span class="layout-tab__name">${escapeHtml(template.name)}</span>
         <span class="layout-tab__meta">
-          <span class="layout-tab__price">${priceLabel(template.price)} <s>${priceLabel(
-            template.listPrice
-          )}</s></span>
+          ${templatePriceMarkup(template)}
           <span class="layout-tab__badge" data-layout-badge hidden>Best fit</span>
         </span>
       </button>`
@@ -832,9 +862,7 @@ function refreshTemplateSwitcher() {
       tab.disabled = state.previewBusy || state.paying;
       tab.setAttribute(
         'aria-label',
-        `${template.name} — launch offer ${priceLabel(template.price)}, regular ${priceLabel(
-          template.listPrice
-        )}, ${discountPercent(template)}% off${recommended ? ', best fit' : ''}`
+        `${template.name} — ${templateAriaPrice(template)}${recommended ? ', best fit' : ''}`
       );
 
       const badge = tab.querySelector('[data-layout-badge]');
@@ -861,7 +889,7 @@ function selectTemplate(templateId, { silent = false, picked = null } = {}) {
   }
 
   if (els.previewTplName) els.previewTplName.textContent = template.name;
-  if (els.btnPay) els.btnPay.textContent = `Pay ${priceLabel(template.price)} & Download PDF`;
+  if (els.btnPay) els.btnPay.textContent = ctaLabel(template);
 
   updateOfferUI(template);
   refreshTemplateSwitcher();
@@ -960,6 +988,7 @@ function goToStep(step, { focus = true, scroll = true } = {}) {
 
   hideFormAlert();
   refreshWizardStatus();
+  syncHeroStepUI(index);
 
   if (scroll) {
     window.requestAnimationFrame(() => {
@@ -1008,6 +1037,420 @@ function bindWizard() {
 
   els.btnNext?.addEventListener('click', wizardNext);
   els.btnBack?.addEventListener('click', wizardBack);
+}
+
+/* ------------------------------ hero showcase ----------------------------- */
+
+const HERO_STEP_LABELS = [
+  'Step 1/6 · Details',
+  'Step 2/6 · Summary',
+  'Step 3/6 · Experience',
+  'Step 4/6 · Education',
+  'Step 5/6 · Skills',
+  'Step 6/6 · Download PDF'
+];
+
+/** Decorative landing-hero state (3D card, typewriter, step sync). */
+const hero = {
+  card: null,
+  stack: null,
+  sheen: null,
+  backing1: null,
+  backing2: null,
+  stepLabel: null,
+  stepPills: [],
+  typedOutput: null,
+  caret: null,
+  subcopy: null,
+  offerStrip: null,
+  crackerLayer: null,
+  startBtn: null,
+  reducedMotion: false,
+  pointerActive: false,
+  mouseHovering: false,
+  angle: 13,
+  currentRx: 0,
+  currentRy: 0,
+  currentRz: 0,
+  targetRx: 0,
+  targetRy: 0,
+  targetRz: 0,
+  currentParX: 0,
+  currentParY: 0,
+  targetParX: 0,
+  targetParY: 0
+};
+
+/** Wires the landing hero without touching wizard, draft or payment state. */
+function initHeroShowcase() {
+  hero.card = document.getElementById('cv-3d-card');
+  hero.stack = document.getElementById('cv-3d-stack') || document.querySelector('.cv-3d-stack');
+  hero.sheen = document.getElementById('cv-3d-sheen');
+  hero.backing1 = document.querySelector('.cv-3d-backing-1');
+  hero.backing2 = document.querySelector('.cv-3d-backing-2');
+  hero.stepLabel = document.getElementById('wizard-step-preview-label');
+  hero.stepPills = [...document.querySelectorAll('.step-pill')];
+  hero.typedOutput = document.getElementById('hero-typed-output');
+  hero.caret = document.getElementById('hero-typing-caret');
+  hero.subcopy = document.getElementById('hero-subcopy');
+  hero.offerStrip = document.getElementById('hero-offer-strip');
+  hero.crackerLayer = document.getElementById('cracker-burst-layer');
+  hero.startBtn = document.getElementById('hero-start-btn');
+
+  if (!hero.card && !hero.stepPills.length && !hero.typedOutput) return;
+
+  hero.reducedMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+
+  setHeroRestingTargets();
+  renderHeroCardTransform(0);
+  if ((hero.stack || hero.card) && !hero.reducedMotion) {
+    bindHeroCardPointer();
+    startHeroCardLoop();
+  }
+
+  bindHeroStepPills();
+  bindHeroStartButton();
+  syncHeroStepUI(state.wizardStep || 0);
+  startHeroTypewriter();
+}
+
+/** Keeps the hero step pill + label in sync with the active wizard screen. */
+function syncHeroStepUI(step) {
+  const index = Math.max(0, Math.min(HERO_STEP_LABELS.length - 1, Number(step) || 0));
+  if (hero.stepLabel) hero.stepLabel.textContent = HERO_STEP_LABELS[index];
+
+  hero.stepPills.forEach((pill) => {
+    const active = (Number(pill.dataset.step) || 0) === index;
+    pill.classList.toggle('is-active', active);
+    pill.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function bindHeroStepPills() {
+  hero.stepPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const step = Number(pill.dataset.step) || 0;
+
+      if (pill.dataset.heroAction === 'preview' || step >= 5) {
+        syncHeroStepUI(5);
+        handlePreview();
+        return;
+      }
+
+      syncHeroStepUI(step);
+      goToStep(step, { focus: true, scroll: true });
+    });
+  });
+}
+
+function bindHeroStartButton() {
+  hero.startBtn?.addEventListener('click', () => {
+    goToStep(0, { focus: false, scroll: false });
+    document.getElementById('wizard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => {
+      document.getElementById('fullName')?.focus({ preventScroll: true });
+    }, 420);
+  });
+}
+
+function setHeroRestingTargets() {
+  const angle = hero.angle;
+  hero.targetRx = Number((angle * 0.55).toFixed(2));
+  hero.targetRy = Number((-angle * 0.85).toFixed(2));
+  hero.targetRz = -1.4;
+  hero.targetParX = 0;
+  hero.targetParY = 0;
+  hero.currentRx = hero.targetRx;
+  hero.currentRy = hero.targetRy;
+  hero.currentRz = hero.targetRz;
+  hero.currentParX = 0;
+  hero.currentParY = 0;
+}
+
+function renderHeroCardTransform(floatOffsetY = 0) {
+  if (!hero.card) return;
+  const rx = hero.currentRx.toFixed(2);
+  const ry = hero.currentRy.toFixed(2);
+  const rz = hero.currentRz.toFixed(2);
+  const fy = Number(floatOffsetY).toFixed(2);
+
+  hero.card.style.transform = `translate3d(0, ${fy}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+
+  if (hero.backing1) {
+    const b1x = (5 + hero.currentParX * 4).toFixed(2);
+    const b1y = (6 + hero.currentParY * 4 + floatOffsetY * 0.65).toFixed(2);
+    hero.backing1.style.transform = `translate3d(${b1x}px, ${b1y}px, -14px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${(
+      hero.currentRz + 2.1
+    ).toFixed(2)}deg)`;
+  }
+  if (hero.backing2) {
+    const b2x = (10 + hero.currentParX * 7).toFixed(2);
+    const b2y = (12 + hero.currentParY * 7 + floatOffsetY * 0.35).toFixed(2);
+    hero.backing2.style.transform = `translate3d(${b2x}px, ${b2y}px, -28px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${(
+      hero.currentRz + 3.9
+    ).toFixed(2)}deg)`;
+  }
+}
+
+function startHeroCardLoop() {
+  const tick = (now) => {
+    // Gentle follow while hovering; snappier while actively pressed/dragged.
+    const ease = hero.pointerActive ? 0.22 : hero.mouseHovering ? 0.14 : 0.085;
+
+    hero.currentRx += (hero.targetRx - hero.currentRx) * ease;
+    hero.currentRy += (hero.targetRy - hero.currentRy) * ease;
+    hero.currentRz += (hero.targetRz - hero.currentRz) * ease;
+    hero.currentParX += (hero.targetParX - hero.currentParX) * ease;
+    hero.currentParY += (hero.targetParY - hero.currentParY) * ease;
+
+    const interacting = hero.pointerActive || hero.mouseHovering;
+    const floatY = interacting || hero.reducedMotion ? 0 : Math.sin(now * 0.0016) * 4.5;
+    renderHeroCardTransform(floatY);
+    window.requestAnimationFrame(tick);
+  };
+  window.requestAnimationFrame(tick);
+}
+
+function updateHeroTiltFromPoint(clientX, clientY) {
+  const anchor = hero.stack || hero.card;
+  if (!anchor) return;
+  const rect = anchor.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  const clampedX = Math.max(rect.left, Math.min(rect.right, clientX));
+  const clampedY = Math.max(rect.top, Math.min(rect.bottom, clientY));
+  const normX = ((clampedX - rect.left) / rect.width) * 2 - 1;
+  const normY = ((clampedY - rect.top) / rect.height) * 2 - 1;
+
+  hero.targetRy = Number((normX * hero.angle).toFixed(2));
+  hero.targetRx = Number((-normY * hero.angle * 0.75).toFixed(2));
+  hero.targetRz = Number((normX * -1.4).toFixed(2));
+  hero.targetParX = -normX;
+  hero.targetParY = -normY;
+
+  if (hero.sheen) {
+    hero.sheen.style.setProperty('--glare-x', `${Math.round(((clampedX - rect.left) / rect.width) * 100)}%`);
+    hero.sheen.style.setProperty('--glare-y', `${Math.round(((clampedY - rect.top) / rect.height) * 100)}%`);
+    hero.sheen.style.opacity = '0.95';
+  }
+}
+
+function resetHeroCardPose() {
+  const angle = hero.angle;
+  hero.targetRx = Number((angle * 0.55).toFixed(2));
+  hero.targetRy = Number((-angle * 0.85).toFixed(2));
+  hero.targetRz = -1.4;
+  hero.targetParX = 0;
+  hero.targetParY = 0;
+
+  if (hero.sheen) {
+    hero.sheen.style.setProperty('--glare-x', '50%');
+    hero.sheen.style.setProperty('--glare-y', '20%');
+    hero.sheen.style.opacity = '0.72';
+  }
+}
+
+/** True while a client point is still inside the stationary 3D stack. */
+function isInsideHeroStack(clientX, clientY) {
+  const anchor = hero.stack || hero.card;
+  if (!anchor) return false;
+  const rect = anchor.getBoundingClientRect();
+  return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+}
+
+function bindHeroCardPointer() {
+  // Listen on the stationary wrapper, not the rotating card. The card's 3D
+  // projection shifts under the cursor every frame; the wrapper does not, so
+  // pointer hit-testing stays stable (no pointerleave flicker / stutter).
+  const surface = hero.stack || hero.card;
+  if (!surface) return;
+
+  surface.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'touch') return;
+    hero.mouseHovering = true;
+    updateHeroTiltFromPoint(event.clientX, event.clientY);
+  });
+
+  surface.addEventListener('pointerdown', (event) => {
+    hero.pointerActive = true;
+    // Keep native vertical scrolling on touch: only capture mouse/pen pointers.
+    if (event.pointerType !== 'touch' && surface.setPointerCapture) {
+      try {
+        surface.setPointerCapture(event.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+    updateHeroTiltFromPoint(event.clientX, event.clientY);
+  });
+
+  surface.addEventListener('pointermove', (event) => {
+    // Mouse/pen hover follows the cursor; touch only tilts while pressed.
+    if (event.pointerType === 'touch' && !hero.pointerActive) return;
+    if (event.pointerType !== 'touch') hero.mouseHovering = true;
+    updateHeroTiltFromPoint(event.clientX, event.clientY);
+  });
+
+  const end = (event) => {
+    // Only captured (mouse/pen) pointers need releasing; touch uses native scroll.
+    if (
+      event &&
+      event.pointerType !== 'touch' &&
+      hero.pointerActive &&
+      surface.releasePointerCapture &&
+      event.pointerId !== undefined
+    ) {
+      try {
+        surface.releasePointerCapture(event.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+    hero.pointerActive = false;
+
+    // Mouse/pen released inside the stack keeps following the cursor; a touch
+    // release (or a release outside the stack) eases back to the resting pose.
+    if (event && event.pointerType !== 'touch' && isInsideHeroStack(event.clientX, event.clientY)) {
+      hero.mouseHovering = true;
+    } else {
+      hero.mouseHovering = false;
+      resetHeroCardPose();
+    }
+  };
+
+  surface.addEventListener('pointerup', end);
+  surface.addEventListener('pointercancel', end);
+
+  surface.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'touch') return;
+    hero.mouseHovering = false;
+    if (!hero.pointerActive) resetHeroCardPose();
+  });
+}
+
+function revealHeroSupportingCopy(withCracker) {
+  if (withCracker) fireHeroCrackerBurst();
+  hero.subcopy?.classList.add('is-revealed');
+  hero.offerStrip?.classList.add('is-revealed');
+  hero.caret?.classList.add('is-settled');
+}
+
+function fireHeroCrackerBurst() {
+  if (!hero.crackerLayer) return;
+  hero.crackerLayer.textContent = '';
+
+  const colors = ['#4f46e5', '#f43f5e', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6'];
+  const origins = [
+    { x: 18, y: 42 },
+    { x: 50, y: 32 },
+    { x: 82, y: 44 }
+  ];
+
+  origins.forEach((origin, oIdx) => {
+    for (let i = 0; i < 14; i += 1) {
+      const spark = document.createElement('span');
+      spark.className = 'cracker-spark';
+
+      const angle = (Math.PI * 2 * i) / 14 + oIdx * 0.45;
+      const dist = 36 + Math.floor(Math.random() * 54);
+      const tx = Math.round(Math.cos(angle) * dist);
+      const ty = Math.round(Math.sin(angle) * dist - 14);
+      const isRibbon = i % 3 === 0;
+
+      spark.style.setProperty('--sx', `${origin.x}%`);
+      spark.style.setProperty('--sy', `${origin.y}%`);
+      spark.style.setProperty('--tx', `${tx}px`);
+      spark.style.setProperty('--ty', `${ty}px`);
+      spark.style.setProperty('--rot', `${140 + i * 38}deg`);
+      spark.style.setProperty('--sc', colors[(i + oIdx * 2) % colors.length]);
+      spark.style.setProperty('--sw', isRibbon ? '10px' : '6px');
+      spark.style.setProperty('--sh', isRibbon ? '4px' : '6px');
+      spark.style.setProperty('--sr', isRibbon ? '2px' : '9999px');
+      spark.style.setProperty('--sd', `${2200 + (i % 5) * 240}ms`);
+      spark.style.setProperty('--sdelay', `${oIdx * 220 + (i % 4) * 55}ms`);
+
+      hero.crackerLayer.appendChild(spark);
+    }
+  });
+}
+
+function startHeroTypewriter() {
+  if (!hero.typedOutput) return;
+
+  if (hero.reducedMotion) {
+    revealHeroSupportingCopy(false);
+    return;
+  }
+
+  const segments = [
+    { text: 'A CV you’ll be ', className: '' },
+    { text: 'proud to send', className: 'hero-accent-phrase' },
+    { text: ' — crafted in ', className: '' },
+    { text: '6 guided steps', className: 'hero-underline' },
+    { text: '.', className: '' }
+  ];
+
+  hero.typedOutput.textContent = '';
+  const spanNodes = segments.map((seg) => {
+    const span = document.createElement('span');
+    if (seg.className) span.className = seg.className;
+    hero.typedOutput.appendChild(span);
+    return span;
+  });
+
+  let segIndex = 0;
+  let charIndex = 0;
+  let currentWordEl = null;
+  let revealedMidway = false;
+
+  const typeNextChar = () => {
+    if (segIndex >= segments.length) {
+      revealHeroSupportingCopy(!revealedMidway);
+      return;
+    }
+
+    const currentSeg = segments[segIndex];
+    const ch = currentSeg.text.charAt(charIndex);
+    charIndex += 1;
+
+    if (ch === ' ') {
+      currentWordEl = null;
+      spanNodes[segIndex].appendChild(document.createTextNode(' '));
+    } else {
+      if (!currentWordEl) {
+        currentWordEl = document.createElement('span');
+        currentWordEl.className = 'hero-typed-word';
+        spanNodes[segIndex].appendChild(currentWordEl);
+      }
+      const charEl = document.createElement('span');
+      charEl.className = 'hero-typed-char';
+      charEl.textContent = ch;
+      currentWordEl.appendChild(charEl);
+    }
+
+    if (!revealedMidway && segIndex >= 2 && charIndex >= 3) {
+      revealedMidway = true;
+      fireHeroCrackerBurst();
+      hero.subcopy?.classList.add('is-revealed');
+      hero.offerStrip?.classList.add('is-revealed');
+    }
+
+    let delay = 36 + Math.floor(Math.random() * 18);
+    if (ch === '—') delay = 230;
+    else if (ch === ' ') delay = 26;
+
+    if (charIndex >= currentSeg.text.length) {
+      segIndex += 1;
+      charIndex = 0;
+      currentWordEl = null;
+    }
+
+    window.setTimeout(typeNextChar, delay);
+  };
+
+  window.setTimeout(typeNextChar, 180);
 }
 
 /** Opens any parent <details>, makes sure the field's screen is visible, then focuses it. */
@@ -2604,13 +3047,13 @@ async function handlePreview() {
   const submission = buildSubmission();
 
   els.previewTplName.textContent = template.name;
-  els.btnPay.textContent = `Pay ${priceLabel(template.price)} & Download PDF`;
+  els.btnPay.textContent = ctaLabel(template);
   updateOfferUI(template);
   els.btnPay.disabled = true;
   els.previewWarning.hidden = true;
   els.previewWarning.textContent = '';
   els.previewStage.innerHTML =
-    '<div class="preview__loading"><span class="preview__spinner" aria-hidden="true"></span><span>Rendering your watermarked preview…</span></div>';
+    '<div class="preview__loading"><span class="preview__spinner" aria-hidden="true"></span><span>Rendering your preview…</span></div>';
   state.preview = null;
   state.previewBusy = false;
   state.previewRequest += 1;
@@ -2621,7 +3064,12 @@ async function handlePreview() {
 
   try {
     const html = renderTemplate(template.id, submission);
-    const preview = await renderPreview({ html, host: els.renderHost, badgeText: template.name });
+    const preview = await renderPreview({
+      html,
+      host: els.renderHost,
+      badgeText: template.name,
+      watermark: !isFreeTemplate(template)
+    });
     if (request !== state.previewRequest) return;
 
     state.preview = { ...preview, templateId: template.id, submission };
@@ -2670,7 +3118,8 @@ async function selectPreviewTemplate(templateId) {
     const preview = await renderPreview({
       html,
       host: els.renderHost,
-      badgeText: nextTemplate.name
+      badgeText: nextTemplate.name,
+      watermark: !isFreeTemplate(nextTemplate)
     });
     if (request !== state.previewRequest) return;
 
@@ -2679,9 +3128,9 @@ async function selectPreviewTemplate(templateId) {
     updatePreviewWarning(preview);
 
     if (els.previewLayoutStatus) {
-      els.previewLayoutStatus.textContent = `Layout changed to ${nextTemplate.name}, ${priceLabel(
-        nextTemplate.price
-      )} launch offer.`;
+      els.previewLayoutStatus.textContent = isFreeTemplate(nextTemplate)
+        ? `Layout changed to ${nextTemplate.name}, free download.`
+        : `Layout changed to ${nextTemplate.name}, ${priceLabel(nextTemplate.price)} launch offer.`;
     }
   } catch (error) {
     if (request !== state.previewRequest) return;
@@ -2719,7 +3168,8 @@ function presentPreviewCanvas(canvas, template) {
   canvas.removeAttribute('style');
   canvas.className = 'preview__canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', `Watermarked preview of your ${template.name} CV in ${palette.name}`);
+  const prefix = isFreeTemplate(template) ? 'Preview' : 'Watermarked preview';
+  canvas.setAttribute('aria-label', `${prefix} of your ${template.name} CV in ${palette.name}`);
 
   els.previewStage.innerHTML = '';
   els.previewStage.appendChild(canvas);
@@ -2869,7 +3319,12 @@ async function selectPalette(paletteId) {
     const submission = buildSubmission();
     const template = getTemplate(state.preview.templateId || state.templateId);
     const html = renderTemplate(template.id, submission);
-    const preview = await renderPreview({ html, host: els.renderHost, badgeText: template.name });
+    const preview = await renderPreview({
+      html,
+      host: els.renderHost,
+      badgeText: template.name,
+      watermark: !isFreeTemplate(template)
+    });
     if (request !== state.previewRequest) return;
 
     state.preview = { ...preview, templateId: template.id, submission };
@@ -2993,10 +3448,10 @@ function makeDemoIds(date = new Date()) {
 /**
  * Payment entry point.
  *
- * DEMO_MODE (js/config.js) resolves a simulated successful payment so the whole
- * journey works locally. With DEMO_MODE = false the Razorpay Checkout flow runs
- * against a server-created order, and nothing is unlocked until the Supabase
- * Edge Function verifies the signature.
+ * `CONFIG.demoMode` (derived in js/config.js) resolves a simulated payment so the
+ * journey works before keys are added. With live mode on, Razorpay Checkout runs
+ * against a server-created order, and nothing unlocks until the Supabase Edge
+ * Function verifies the signature.
  *
  * @param {object} cvData normalized submission
  * @param {string} templateId
@@ -3054,7 +3509,7 @@ async function razorpayCheckout(cvData, template) {
       prefill: {
         name: cvData.personal.fullName,
         email: cvData.personal.email,
-        contact: cvData.personal.phone
+        contact: String(cvData.personal.phone || '').replace(/\D/g, '')
       },
       notes: { template_id: template.id },
       theme: { color: '#1d4ed8' },
@@ -3074,12 +3529,17 @@ async function razorpayCheckout(cvData, template) {
             provider: 'razorpay',
             paymentId: response.razorpay_payment_id,
             referenceId: verified.reference_id || response.razorpay_order_id,
-            amount: template.price,
+            // The server confirms the captured amount in paise; fall back to the
+            // launch price only if the function omitted it.
+            amount: Number(verified?.amount) > 0 ? Number(verified.amount) / 100 : template.price,
             currency: CONFIG.currency,
             paidAt: new Date().toISOString()
           });
         } catch (error) {
-          reject(error);
+          // The payment may already have been captured — include the id so the
+          // user can quote it to support if verification needs a retry.
+          const detail = error?.message || 'Payment could not be verified.';
+          reject(new Error(`${detail} Payment ID: ${response.razorpay_payment_id}`));
         }
       },
       modal: {
@@ -3097,27 +3557,38 @@ async function razorpayCheckout(cvData, template) {
 
 async function callEdgeFunction(name, body) {
   const base = CONFIG.supabase.url.replace(/\/+$/, '');
+  const headers = supabaseHeaders({ 'Content-Type': 'application/json' });
+
   const response = await fetch(`${base}/functions/v1/${name}`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: CONFIG.supabase.anonKey,
-      Authorization: `Bearer ${CONFIG.supabase.anonKey}`
-    },
+    headers,
     body: JSON.stringify(body)
   });
-  if (!response.ok) throw new Error(`Payment service error (${response.status}).`);
+
+  // Surface the function's own error message (e.g. "Amount does not match this
+  // layout.") instead of a generic status code.
+  if (!response.ok) {
+    let message = `Payment service error (${response.status}).`;
+    try {
+      const payload = await response.json();
+      if (typeof payload?.error === 'string' && payload.error) message = payload.error;
+    } catch {
+      /* non-JSON error body — keep the generic message */
+    }
+    throw new Error(message);
+  }
+
   return response.json();
 }
 
-function setPaying(isPaying) {
+function setPaying(isPaying, busyLabel = '') {
   state.paying = isPaying;
-  const template = getTemplate(state.templateId);
+  const template = getTemplate(state.preview?.templateId || state.templateId);
   els.btnPay.disabled = isPaying || state.previewBusy || !state.preview;
   els.btnPay.classList.toggle('btn--busy', isPaying);
   els.btnPay.textContent = isPaying
-    ? 'Processing payment…'
-    : `Pay ${priceLabel(template.price)} & Download PDF`;
+    ? busyLabel || 'Preparing your PDF…'
+    : ctaLabel(template);
 
   if (els.previewLayouts) {
     els.previewLayouts.querySelectorAll('[data-template-id]').forEach((tab) => {
@@ -3126,12 +3597,54 @@ function setPaying(isPaying) {
   }
 }
 
+/**
+ * Delivers a free layout with no payment gateway involved.
+ *
+ * The clean PDF downloads immediately and the draft stays in the builder, so
+ * the user can tweak their details and download again at no cost. Free CVs are
+ * not stored as paid records and need no reference or checkout step.
+ */
+async function handleFreeDownload(submission, template) {
+  setPaying(true, 'Preparing your free PDF…');
+
+  const record = {
+    payment_id: `FREE-${Date.now().toString(36).toUpperCase()}`,
+    reference_id: '',
+    template_id: template.id,
+    amount: 0,
+    provider: 'free',
+    mobile: submission.personal?.phone || '',
+    cv_data: { ...submission, templateId: template.id },
+    is_paid: false,
+    created_at: new Date().toISOString()
+  };
+
+  try {
+    await downloadPdf(record);
+    closeModal('preview');
+    markSaved();
+    toast('Free CV downloaded. Edit your details and download again anytime.', 'success', 7000);
+  } catch (error) {
+    console.warn('[free download]', error);
+    toast(error.message || 'Your free PDF could not be generated. Please try again.', 'error', 7000);
+  } finally {
+    setPaying(false);
+  }
+}
+
 async function handlePay() {
   if (state.paying || !state.preview?.submission) return;
 
   const submission = state.preview.submission;
   const template = getTemplate(state.preview.templateId || state.templateId);
-  setPaying(true);
+
+  // Free layouts skip payment completely — download immediately.
+  if (isFreeTemplate(template)) {
+    await handleFreeDownload(submission, template);
+    return;
+  }
+
+  setPaying(true, 'Processing payment…');
 
   try {
     const payment = await initiatePayment(submission, template.id);
@@ -3333,8 +3846,8 @@ async function downloadPdf(record) {
   saveBlob(blob, filename);
   state.pdf = { blob, name: filename, paymentId: record.payment_id };
 
-  // Optional Supabase Storage mirror — never blocks the download.
-  store.uploadPdfBlob(record, blob).catch(() => {});
+  // Optional Supabase Storage mirror — paid records only, never blocks the download.
+  if (!isFreeRecord(record)) store.uploadPdfBlob(record, blob).catch(() => {});
 
   if (!fit.fits) {
     toast('Your content was trimmed to one A4 page. Shorten a bullet for a cleaner fit.', 'info', 6500);

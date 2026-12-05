@@ -5,11 +5,11 @@ app that turns a short form into a print-ready, ATS-friendly A4 CV. Vanilla HTML
 + CSS3 + ES modules; no framework, no bundler, no `node_modules`. Deploy by
 dragging the folder onto Netlify or Vercel.
 
-| Template | Regular price | Launch offer (charged) | Default palette & ideal for |
+| Template | Price | Notes | Default palette & ideal for |
 | --- | --- | --- | --- |
-| **Fresher Clean** (`fresher_clean`) | ₹30 | **₹15** (50% off) | **Violet Sunrise** — students & freshers, single column, photo, education table, academic projects |
-| **Structured Pro** (`modern_grid`) | ₹49 | **₹20** (59% off) | **Emerald Oasis** — all-rounders, 32% deep-teal sidebar + 68% main column |
-| **Executive Experience** (`executive_corp`) | ₹99 | **₹25** (75% off) | **Midnight Gold** — experienced, navy header, competency grid, chronological roles |
+| **Fresher Clean** (`fresher_clean`) | **Free** | No card, no watermark | **Violet Sunrise** — students & freshers, single column, photo, education table, academic projects |
+| **Structured Pro** (`modern_grid`) | **Free** | No card, no watermark | **Emerald Oasis** — all-rounders, 32% deep-teal sidebar + 68% main column |
+| **Executive Experience** (`executive_corp`) | **₹25** (regular ₹99) | Only paid layout; watermarked preview | **Midnight Gold** — experienced, navy header, competency grid, chronological roles |
 
 Every template can use any of the five palettes; the table lists each layout's
 default. The smart layout switcher and palette picker both live in the preview
@@ -30,12 +30,14 @@ modal.
   certifications. The recommendation is explained in plain language and can be
   overridden freely.
 - **Live layout switcher in the preview**: three compact tabs show the template
-  name, launch-offer price, struck regular price and a subtle **Best fit** badge
-  on the smart pick. Tapping a tab updates the draft, re-renders the watermarked
-  canvas, refreshes the overflow warning and updates the Pay CTA. Keyboard and
-  ARIA support are built in.
-- **Launch-offer pricing:** regular ₹30 / ₹49 / ₹99, current offer **₹15 / ₹20 /
-  ₹25**; the offer price is the amount charged and all prices include taxes.
+  name, a **Free** tag on the two free layouts or the launch-offer price and
+  struck regular price on Executive, plus a subtle **Best fit** badge on the smart
+  pick. Tapping a tab updates the draft, re-renders the canvas, refreshes the
+  overflow warning and updates the download CTA. Keyboard and ARIA support are
+  built in.
+- **Free + paid layouts:** **Fresher Clean** and **Structured Pro** download free
+  with no card and no watermark. **Executive Experience** is the only paid layout
+  at a one-time **₹25** (regular ₹99), taxes included.
 - **Five print-friendly palettes** printed straight into the CV: Violet Sunrise
   (indigo/coral), Emerald Oasis (emerald/amber), Midnight Gold (navy/gold),
   Rose Quartz (rose/copper) and Sandstone (terracotta/olive).
@@ -43,10 +45,10 @@ modal.
   declaration cards carry the theme; saturated ink is reserved for text and thin
   rules, so the PDF stays crisp without heavy ink coverage.
 - **Preview colour picker**: all five palette cards sit directly in the preview
-  footer — between **Back to edit** and **Pay** on desktop, and in a compact row
-  above the buttons on phones. Selecting a card rebuilds the watermarked preview
-  in place and stores the choice in the draft, paid record and PDF. The ↺ button
-  resets to the layout's signature palette.
+  footer — between **Back to edit** and the download/pay button on desktop, and in
+  a compact row above the buttons on phones. Selecting a card rebuilds the
+  preview in place and stores the choice in the draft, paid record and PDF. The ↺
+  button resets to the layout's signature palette.
 - **Back / Continue on every screen.** Continue validates only the current
   screen; the final Preview validates everything, paints an inline summary and
   jumps to the first screen that needs attention. Errors are scoped, so a new
@@ -81,19 +83,23 @@ modal.
 - **Skills & languages**: nine ready-made skill chips plus free text (capped at
   12), the Indian language combobox with per-language proficiency, certificates
   and a collapsible declaration (on by default, editable).
-- On-demand preview: the template is rendered off-screen, rasterised to a canvas
-  and **watermarked in the pixels** (four diagonal watermark lines, a footer strip
-  and a template badge). The whole A4 sheet is scaled to fit the preview box in
+- On-demand preview: the template is rendered off-screen and rasterised to a
+  canvas. The **paid Executive preview is watermarked in the pixels** (four
+  diagonal watermark lines, a footer strip and a template badge); the two free
+  layouts render clean. The whole A4 sheet is scaled to fit the preview box in
   both directions — no clipped edges, no scrollbars. A shared fit guard keeps the
   CV on one page: short content gets a gentle comfort pass, long content is
-  tightened through three density steps, and the paid PDF uses the same class.
-- Demo payment with `DEMO_MODE`, then a crisp one-page A4 PDF download, a
+  tightened through three density steps, and the PDF export uses the same class.
+- **Free downloads skip payment.** Fresher Clean and Structured Pro generate the
+  clean PDF instantly and keep your draft in the builder so you can edit and
+  download again at no cost. **Executive Experience** runs through the Razorpay
+  flow (simulated until the keys are added), producing a one-page A4 PDF, a
   Reference ID, WhatsApp sharing and a read-only locked receipt view.
 - Drafts auto-save to `localStorage`; reloading resumes at the first incomplete
-  screen. Paid records can be recovered later.
+  screen. Paid Executive records can be recovered later.
 - Step 1 opens with a compact, professional trust pitch: ATS-friendly layouts,
-  five guided auto-saved steps, WhatsApp-shareable PDFs, the lowest cost,
-  a struck regular price and trust chips (no sign-up, no card to start, free
+  five guided auto-saved steps, WhatsApp-shareable PDFs, **unlimited free
+  downloads** and trust chips (Easy Download, no card for free CVs with PDF, free
   preview, secure checkout). It stays readable at 360px and never scrolls
   sideways.
 - A site footer links **Contact**, **Privacy**, **Terms** and the refund policy,
@@ -109,14 +115,17 @@ modal.
 - **Brand:** CVDesk, a product of Pixara Solutions.
 - **Support:** hello@cvdesk.in · +91 88110 08135 (9:00 AM – 4:00 PM) ·
   Lakhimpur, Assam, 787001.
-- **Pricing:** launch offer **₹15 / ₹20 / ₹25** per template (regular ₹30 / ₹49 /
-  ₹99), **inclusive of applicable taxes**. The offer price is the amount shown on
-  the Pay button and charged at checkout; regular prices are shown for comparison.
-- **Digital delivery:** a watermarked preview is shown before payment; the clean
-  A4 PDF downloads immediately after a verified payment. Nothing is shipped.
-- **Refund rule:** no refund after successful CV generation. For a technical
-  error, request a refund by email within 24 hours with payment proof and
-  relevant case proof — see `terms.html#refund-cancellation`.
+- **Pricing:** **Fresher Clean** and **Structured Pro** are **free** (no card, no
+  watermark). **Executive Experience** is the only paid layout: one-time launch
+  offer **₹25** (regular ₹99), **inclusive of applicable taxes** — the price shown
+  on the button is the amount charged at checkout.
+- **Digital delivery:** the free layouts download the clean A4 PDF immediately. The
+  Executive preview is watermarked until a verified payment, after which the clean
+  A4 PDF downloads. Nothing is shipped.
+- **Refund rule (paid Executive only):** no refund after successful CV generation.
+  For a technical error, request a refund by email within 24 hours with payment
+  proof and relevant case proof — see `terms.html#refund-cancellation`. Free
+  layouts involve no payment.
 
 `contact.html`, `privacy.html` and `terms.html` are plain HTML with no app
 JavaScript, so they render even with scripts disabled, and they share the same
@@ -139,13 +148,16 @@ js/cropper.js         in-place 300×300 JPEG cropper/compressor
 js/preview-guard.js   html2canvas loader, watermarked raster preview, 1-page fit/fill guard
 js/storage.js         draft/records persistence (localStorage ⇄ Supabase)
 js/app.js             wizard controller, validation, payments, palette picker, PDF export
+supabase/functions/create-order/index.ts    Razorpay order creation (server-side price)
+supabase/functions/verify-payment/index.ts  Razorpay signature + payment/amount check
+supabase/functions/_shared/payments.ts      shared price map, HMAC, CORS + auth helpers
 logo.png              brand mark + any-size favicon source
 favicon-64.png        64px tab icon
 apple-touch-icon.png  180px opaque iOS icon
 og-image.png          1200×630 social preview
 robots.txt            crawl rules + sitemap location
 sitemap.xml           public URLs for search engines
-netlify.toml          Netlify publish directory + temporary demo noindex header
+netlify.toml          Netlify publish dir + demo noindex header + /supabase/* block
 .gitignore            local secrets, dependencies and OS noise
 ```
 
@@ -194,21 +206,49 @@ command, output directory `.`.
 ## Configuration (`js/config.js`)
 
 ```js
-demoMode: true,                 // simulated payment, no money moves
-supabase: { url: '', anonKey: '' },
-razorpay: { keyId: '', createOrderFn: 'create-order', verifyFn: 'verify-payment' }
+const RAZORPAY_KEY_ID = '';      // public key id (rzp_live_… / rzp_test_…)
+const SUPABASE_URL = '';         // https://<project>.supabase.co
+const SUPABASE_PUBLISHABLE_KEY = ''; // sb_publishable_… (safe to ship)
+
+demoMode: FORCE_DEMO_MODE || !LIVE_PAYMENTS_READY, // derived, see below
+razorpay: { keyId: RAZORPAY_KEY_ID, createOrderFn: 'create-order', verifyFn: 'verify-payment' }
 ```
 
-Set `demoMode: false` **and** fill the Supabase + Razorpay values to switch to the
-live flow. Template caps and PDF tuning (`scale`, JPEG quality, A4 size) also live
-in that file.
+Use the **publishable key** (`sb_publishable_…`), never the secret key. It is
+sent in the `apikey` header for REST, RPC and Storage calls via the shared
+`supabaseHeaders()` helper, so the app does not depend on the legacy anon JWT.
 
-## Payment flow
+**Demo → live is automatic.** Until the Razorpay key id **and** both Supabase
+values are filled, `CONFIG.demoMode` stays `true` and the Executive checkout is
+simulated (no money moves). Fill all three and the app switches to real Razorpay
+Checkout + server verification with no other code change. Set `FORCE_DEMO_MODE =
+true` to keep simulating on a configured project (for staging).
+
+**Never** put `RAZORPAY_KEY_SECRET` in `js/config.js` — it belongs only in
+Supabase Function secrets. Template caps and PDF tuning (`scale`, JPEG quality,
+A4 size) also live in this file.
+
+## Download & payment flow
+
+**Free layouts (Fresher Clean, Structured Pro)** — `handlePay()` detects a free
+template via `isFreeTemplate()` and calls `handleFreeDownload()`: there is no
+gateway call, no stored record and no watermark. The clean PDF downloads
+immediately and the draft stays in the builder, so the user can edit and download
+again at no cost.
+
+**Paid layout (Executive Experience)**
 
 1. `initiatePayment(cvData, templateId)` in `js/app.js`.
-2. Demo mode resolves `{ ok, paymentId: 'DEMO-YYYYMMDD-XXXXX', referenceId, amount }`.
-3. Live mode calls the `create-order` Edge Function, opens Razorpay Checkout, then
-   calls `verify-payment`. **Nothing unlocks until the signature is verified.**
+2. **Demo mode** resolves `{ ok, paymentId: 'DEMO-YYYYMMDD-XXXXX', referenceId, amount }`.
+3. **Live mode**:
+   - `create-order` (Supabase Edge Function) creates a Razorpay order from the
+     **server-side** price map and returns `{ id, amount, currency }`. The browser
+     cannot change the amount.
+   - Razorpay Checkout opens with that order. The `handler` posts the three
+     Razorpay ids to `verify-payment`.
+   - `verify-payment` recomputes the HMAC-SHA256 signature, fetches the payment
+     and order from Razorpay and checks the status and amount. **Nothing unlocks
+     until it returns `{ verified: true }`.**
 4. On success the record is saved (`is_paid = true`, `is_locked = true`), the draft
    is cleared, the PDF downloads immediately and the view becomes read-only.
 5. `downloadPdf()` mounts the paid sheet off-screen, rasterises it with
@@ -217,25 +257,33 @@ in that file.
    it clones the sheet into its own centred overlay, which shifted the capture
    and left the CV in the top-left corner of the page.
 
-Edge Functions (sketch):
+### Payment backend (`supabase/functions/`)
 
-```ts
-// supabase/functions/verify-payment/index.ts
-import { createHmac } from 'node:crypto';
+| File | Purpose |
+| --- | --- |
+| `create-order/index.ts` | Creates a Razorpay order with the **server-side** price (`TEMPLATE_PRICES_PAISE`, Executive ₹25 = 2500 paise); rejects free layouts and amount tampering. |
+| `verify-payment/index.ts` | Recomputes the HMAC-SHA256 signature, fetches the payment + order from Razorpay, captures an `authorized` payment (requires `captured`), checks the amount, then returns `{ verified: true, reference_id, amount }`. |
+| `_shared/payments.ts` | CORS/JSON helpers, price map, HMAC + constant-time compare, Razorpay Basic-auth helper. |
 
-Deno.serve(async (req) => {
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await req.json();
-  const expected = createHmac('sha256', Deno.env.get('RAZORPAY_KEY_SECRET')!)
-    .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-    .digest('hex');
+Deploy once with the Supabase CLI:
 
-  if (expected !== razorpay_signature) {
-    return Response.json({ verified: false }, { status: 400 });
-  }
-  // Insert the cv_records row here with the service-role key, then:
-  return Response.json({ verified: true, reference_id: `CVG-${Date.now()}` });
-});
+```bash
+supabase login
+supabase link --project-ref <your-project-ref>
+supabase secrets set RAZORPAY_KEY_ID=rzp_live_xxx RAZORPAY_KEY_SECRET=xxx
+supabase functions deploy create-order --no-verify-jwt
+supabase functions deploy verify-payment --no-verify-jwt
 ```
+
+`--no-verify-jwt` keeps the functions callable from the static site using the
+publishable key in the `apikey` header (no user JWT required). They stay safe: the
+Razorpay **secret** lives only in the function environment, and `verify-payment`
+only succeeds for a genuine, captured payment whose signature and amount check
+out. If you later add Supabase Auth, you can deploy without the flag and send the
+signed-in user's access token instead.
+
+`create-order` returns `{ error: … }` with a 4xx/5xx status on failure, and the
+browser surfaces that message instead of a bare status code.
 
 ## Supabase schema (PostgreSQL JSON + Storage)
 
@@ -382,19 +430,25 @@ load (newest set first), so nothing is lost across the renames.
 
 ## Security notes — read before going live
 
-- **Watermarking is a deterrent, not DRM.** The preview is a flat canvas with the
-  watermark baked into the pixels, so it cannot be removed with CSS/DevTools, but
-  the renderer is public JS and the draft lives in the user's own `localStorage`.
-  A determined user can re-render their own data. Real enforcement = generate and
-  serve the PDF server-side (Supabase Edge Function) only after a verified payment
-  webhook.
+- **Watermarking is a deterrent, not DRM.** The paid Executive preview is a flat
+  canvas with the watermark baked into the pixels, so it cannot be removed with
+  CSS/DevTools, but the renderer is public JS and the draft lives in the user's own
+  `localStorage`. A determined user can re-render their own data. Real enforcement
+  = generate and serve the PDF server-side (Supabase Edge Function) only after a
+  verified payment webhook. Free layouts are intentionally unwatermarked.
 - All user text is HTML-escaped in `js/templates.js`; photos must be well-formed
   `data:image/(jpeg|png|webp);base64,…` URLs, otherwise they are dropped.
-- Only the Supabase **anon** key belongs in `js/config.js`. Never ship the service
-  role key or Razorpay secret.
+- Only the Supabase **publishable** key (`sb_publishable_…`) and the public
+  Razorpay **key id** belong in `js/config.js`. The Razorpay **key secret** and the
+  Supabase **secret** key stay server-side (function secrets / backend only).
+- Because the PDF renderer is public JS, payment is enforced by the *server*
+  signature/amount check in `verify-payment`; a determined user can still render
+  their own data client-side. For hard enforcement, generate the PDF server-side
+  after the verified webhook.
 - `localStorage` recovery works on the same device/browser only. Cross-device
   recovery needs the Supabase project configured.
-- The demo payment is clearly logged to the console (`DEMO_MODE is on`).
+- The demo payment is clearly logged to the console, naming the exact
+  `js/config.js` values to fill before live Razorpay can run.
 
 ## QA checklist (Chrome DevTools mobile emulation)
 
@@ -425,34 +479,40 @@ load (newest set first), so nothing is lost across the renames.
 10. Reset (the ↺ icon in the strip, labelled “Reset” from 600 px) opens the
     confirmation with **Keep editing** focused. Cancel restores focus to Reset.
     **Start over** empties every field, returns to Details, clears the stored
-    draft (reloading starts fresh) and leaves paid records under **Find my CV**.
+    draft (reloading starts fresh) and leaves paid Executive records under **Find my CV**.
 11. Reload → the draft restores and the wizard resumes at the first incomplete
     screen (or the last screen when everything is complete).
 12. Empty required data → Preview shows the inline summary, opens the first bad
-    screen and focuses the field. Fix everything → the watermarked preview fits
-    the A4 sheet in both axes, with fill/density classes that the paid PDF reuses.
+    screen and focuses the field. Fix everything → the preview fits the A4 sheet
+    in both axes, with fill/density classes that the PDF reuses. The Executive
+    preview is watermarked; Fresher Clean and Structured Pro previews are clean.
 13. Smart default cases: fresher / zero roles → Fresher Clean; one clean role →
     Structured Pro; two roles or one role with achievements/certifications →
     Executive Experience. The **Best fit** badge and rationale line match.
-14. Preview → three layout tabs show name, offer price, struck regular price and
-    update the canvas, overflow warning and Pay CTA on tap. Keyboard arrows move
-    focus; Space/Enter selects. The five palette cards sit directly in the footer
-    between **Back to edit** and **Pay**. Choose **Rose Quartz** → the watermarked
-    CV recolours in place, the selected card updates, the draft stores
-    `paletteId` and the paid PDF uses the same palette. Reload → the palette is
-    restored. The ↺ button returns to the layout's signature palette.
-15. Pay (demo) → the charged amount matches the launch offer (₹15/₹20/₹25), not
-    the regular price; the PDF downloads as `Firstname_Lastname_CV.pdf` with
-    exactly one A4 page; locked receipt Download again, WhatsApp and Copy
-    reference ID work. “Start a new CV” opens the same reset dialog.
-16. Find my CV → Payment ID + checkout mobile restores the locked CV; a
-    `?token=…` link unlocks automatically.
-17. Check 320, 360, 390, 414, 768, 1024 and 1440 px: no horizontal scroll, the
+14. Preview → three layout tabs show the name, a green **Free** tag for the first
+    two and the launch price + struck regular price for Executive, and update the
+    canvas, overflow warning and CTA on tap. Keyboard arrows move focus;
+    Space/Enter selects. The five palette cards sit directly in the footer between
+    **Back to edit** and the CTA. Choose **Rose Quartz** → the CV recolours in
+    place, the selected card updates, the draft stores `paletteId` and the PDF uses
+    the same palette. Reload → the palette is restored. The ↺ button returns to the
+    layout's signature palette.
+15. Free layouts → the CTA reads **Download PDF — Free**; tapping it downloads
+    `Firstname_Lastname_CV.pdf` immediately with no payment prompt, keeps the draft
+    in the builder and shows a success toast. Edit a field and download again — it
+    still costs nothing and produces a clean one-page PDF.
+16. Executive (demo) → the CTA reads **Pay ₹25 & Download PDF**; paying charges the
+    launch offer (₹25, not ₹99), downloads the PDF with exactly one A4 page, and the
+    locked receipt’s Download again, WhatsApp and Copy reference ID work. “Start a
+    new CV” opens the same reset dialog.
+17. Find my CV → Payment ID + checkout mobile restores a paid Executive CV; a
+    `?token=…` link unlocks automatically. Free CVs are not stored.
+18. Check 320, 360, 390, 414, 768, 1024 and 1440 px: no horizontal scroll, the
     photo sheet only appears below 600 px, the desktop rail sits beside the form,
     the reset control fits the strip, the layout tabs and offer line stay readable
-    at 360 px, the palette cards stay between Back/Pay on desktop and wrap above
-    them below 700 px, and the floating footer never covers the crop controls.
-18. Keyboard-only pass: Tab through the wizard, reset dialog focus/cancel, focus
+    at 360 px, the palette cards stay between Back and the CTA on desktop and wrap
+    above them below 700 px, and the floating footer never covers the crop controls.
+19. Keyboard-only pass: Tab through the wizard, reset dialog focus/cancel, focus
     trap in the photo sheet, Escape closes it and returns focus to **Upload
     photo**. In Preview, arrow keys move between layout tabs, Space/Enter selects,
     then Tab to the palette cards and do the same; the ↺ button resets the colour.

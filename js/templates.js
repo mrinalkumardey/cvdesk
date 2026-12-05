@@ -198,7 +198,7 @@ function declarationBlock(cvData) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 1. Fresher Clean — ₹15                                                     */
+/* 1. Fresher Clean — Free                                                    */
 /* -------------------------------------------------------------------------- */
 
 function renderFresherClean(cvData) {
@@ -257,7 +257,7 @@ function renderFresherClean(cvData) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 2. Structured Pro — ₹20 (32% tinted sidebar / 68% main column)             */
+/* 2. Structured Pro — Free (32% tinted sidebar / 68% main column)            */
 /* -------------------------------------------------------------------------- */
 
 function renderModernGrid(cvData) {
@@ -420,12 +420,17 @@ export const TEMPLATES = Object.freeze([
     tag: 'Students & Freshers',
     bestFor: 'Students & first jobs',
     layout: 'single',
-    /** `price` is the launch-offer amount charged; `listPrice` is display-only. */
-    price: 15,
-    listPrice: 30,
+    /**
+     * Fresher Clean and Structured Pro are free: `free: true`, `price: 0`.
+     * Only Executive Experience is a paid layout, where `price` is the
+     * launch-offer amount charged and `listPrice` is display-only.
+     */
+    free: true,
+    price: 0,
+    listPrice: 0,
     blurb: 'Crisp single column with photo, objective, education table and academic projects.',
-    features: Object.freeze(['Photo + education table', 'Project space', 'One-page layout']),
-    badge: 'Most popular',
+    features: Object.freeze(['Free to download', 'Project space', 'One-page layout']),
+    badge: 'Most popular · Free',
     docTitle: 'Fresher',
     render: renderFresherClean
   }),
@@ -435,10 +440,11 @@ export const TEMPLATES = Object.freeze([
     tag: 'All-Rounder',
     bestFor: 'All-rounder profiles',
     layout: 'sidebar',
-    price: 20,
-    listPrice: 49,
+    free: true,
+    price: 0,
+    listPrice: 0,
     blurb: 'Asymmetric two-column layout with a tinted sidebar for contact, skills and languages.',
-    features: Object.freeze(['Tinted sidebar', 'Skills at a glance', 'Two-column layout']),
+    features: Object.freeze(['Free to download', 'Skills at a glance', 'Two-column layout']),
     docTitle: 'Professional',
     render: renderModernGrid
   }),
@@ -448,10 +454,12 @@ export const TEMPLATES = Object.freeze([
     tag: 'Experienced',
     bestFor: 'Experienced professionals',
     layout: 'header',
+    free: false,
     price: 25,
     listPrice: 99,
     blurb: 'Formal corporate look with a bold header bar, competency grid and chronological roles.',
     features: Object.freeze(['Bold header bar', 'Competency grid', 'Chronological roles']),
+    badge: 'Premium',
     docTitle: 'Executive',
     render: renderExecutiveCorp
   })
@@ -480,6 +488,16 @@ export function renderTemplate(templateId, cvData) {
 /** Formats a price with the configured currency symbol (₹15). */
 export function priceLabel(amount) {
   return `${CONFIG.currencySymbol}${amount}`;
+}
+
+/** True when a layout is free (no payment, no watermark on download). */
+export function isFreeTemplate(template) {
+  return Boolean(template?.free) || Number(template?.price) <= 0;
+}
+
+/** “Free” for free layouts, otherwise the formatted launch-offer price. */
+export function templatePriceLabel(template) {
+  return isFreeTemplate(template) ? 'Free' : priceLabel(template.price);
 }
 
 /**

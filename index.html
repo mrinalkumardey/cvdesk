@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f6fa">
-  <meta name="description" content="CVDesk turns one short form into an ATS-friendly A4 CV. Fill your details, preview three smart-matched layouts and pay once from ₹15 for a WhatsApp-ready PDF.">
+  <meta name="description" content="CVDesk turns one short form into an ATS-friendly A4 CV. Two layouts download completely free — upgrade to the Executive layout for ₹25.">
   <title>CVDesk — Build a Clean, Job-Ready CV in Minutes</title>
   <link rel="canonical" href="https://cvdesk.in/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CVDesk">
   <meta property="og:url" content="https://cvdesk.in/">
-  <meta property="og:title" content="CVDesk — Instant A4 CV Generator">
-  <meta property="og:description" content="Fill one short form and get an ATS-friendly A4 CV. Preview three smart-matched layouts and pay once from ₹15.">
+  <meta property="og:title" content="CVDesk — Build a Clean, Job-Ready CV in Minutes">
+  <meta property="og:description" content="Fill one short form and get an ATS-friendly A4 CV. Two layouts are free to download; the Executive layout is a one-time ₹25.">
   <meta property="og:image" content="https://cvdesk.in/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="CVDesk — instant A4 CV generator">
+  <meta property="og:image:alt" content="CVDesk — build a clean, job-ready CV in minutes">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="CVDesk — Instant A4 CV Generator">
-  <meta name="twitter:description" content="Fill one short form and get an ATS-friendly A4 CV. Preview three smart-matched layouts and pay once from ₹15.">
+  <meta name="twitter:title" content="CVDesk — Build a Clean, Job-Ready CV in Minutes">
+  <meta name="twitter:description" content="Fill one short form and get an ATS-friendly A4 CV. Two layouts are free to download; the Executive layout is a one-time ₹25.">
   <meta name="twitter:image" content="https://cvdesk.in/og-image.png">
   <!-- PNG favicons: a 64px tab icon, the full logo as the any-size fallback and an opaque iOS icon. -->
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon-64.png">
@@ -35,6 +35,40 @@
 
   <!-- Shown by app.js when the page is opened straight from disk (file://), where ES modules are blocked. -->
   <div class="fatal" id="fatal-banner" hidden role="alert"></div>
+
+  <!-- Fixed, non-interactive bird flock: keeps flying across the viewport while scrolling. -->
+  <div class="bird-flock-layer" aria-hidden="true">
+    <div class="bird-glider bird-glider--lead">
+      <svg viewBox="0 0 96 64" width="90" height="60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="48" cy="54" rx="18" ry="3.5" fill="rgba(15, 23, 42, 0.08)" />
+        <g class="bird-wing-left"><path d="M46 31 C34 16, 16 11, 5 18 C14 23, 24 27, 36 34 C40 36, 44 35, 46 31 Z" style="fill: var(--accent-ink);" opacity="0.78" /></g>
+        <path d="M24 34 L12 31 L18 37 L11 40 L25 38 C34 40, 46 40, 57 35 C63 32, 68 29, 73 28 L82 29 L74 24 C68 22, 60 24, 52 28 C42 32, 32 34, 24 34 Z" style="fill: var(--accent-primary);" />
+        <path d="M55 29 C61 27, 67 26, 72 27 L67 31 C62 32, 58 32, 55 29 Z" style="fill: var(--accent-secondary);" />
+        <circle cx="71" cy="26.5" r="1.4" fill="#ffffff" />
+        <g class="bird-wing-right"><path d="M47 32 C56 14, 74 7, 89 12 C79 20, 68 27, 56 35 C52 37, 48 36, 47 32 Z" style="fill: var(--accent-primary);" /></g>
+      </svg>
+    </div>
+    <div class="bird-glider bird-glider--trail-a">
+      <svg viewBox="0 0 96 64" width="76" height="50" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="48" cy="54" rx="15" ry="3" fill="rgba(15, 23, 42, 0.07)" />
+        <g class="bird-wing-left"><path d="M46 31 C34 16, 16 11, 5 18 C14 23, 24 27, 36 34 C40 36, 44 35, 46 31 Z" style="fill: var(--accent-secondary);" opacity="0.82" /></g>
+        <path d="M24 34 L12 31 L18 37 L11 40 L25 38 C34 40, 46 40, 57 35 C63 32, 68 29, 73 28 L82 29 L74 24 C68 22, 60 24, 52 28 C42 32, 32 34, 24 34 Z" style="fill: var(--accent-ink);" />
+        <path d="M55 29 C61 27, 67 26, 72 27 L67 31 C62 32, 58 32, 55 29 Z" style="fill: var(--accent-secondary);" />
+        <circle cx="71" cy="26.5" r="1.3" fill="#ffffff" />
+        <g class="bird-wing-right"><path d="M47 32 C56 14, 74 7, 89 12 C79 20, 68 27, 56 35 C52 37, 48 36, 47 32 Z" style="fill: var(--accent-primary);" opacity="0.92" /></g>
+      </svg>
+    </div>
+    <div class="bird-glider bird-glider--trail-b">
+      <svg viewBox="0 0 96 64" width="68" height="46" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="48" cy="54" rx="13" ry="2.8" fill="rgba(15, 23, 42, 0.06)" />
+        <g class="bird-wing-left"><path d="M46 31 C34 16, 16 11, 5 18 C14 23, 24 27, 36 34 C40 36, 44 35, 46 31 Z" style="fill: var(--accent-ink);" opacity="0.72" /></g>
+        <path d="M24 34 L12 31 L18 37 L11 40 L25 38 C34 40, 46 40, 57 35 C63 32, 68 29, 73 28 L82 29 L74 24 C68 22, 60 24, 52 28 C42 32, 32 34, 24 34 Z" style="fill: var(--accent-secondary);" />
+        <path d="M55 29 C61 27, 67 26, 72 27 L67 31 C62 32, 58 32, 55 29 Z" style="fill: var(--accent-primary);" />
+        <circle cx="71" cy="26.5" r="1.3" fill="#ffffff" />
+        <g class="bird-wing-right"><path d="M47 32 C56 14, 74 7, 89 12 C79 20, 68 27, 56 35 C52 37, 48 36, 47 32 Z" style="fill: var(--accent-secondary);" opacity="0.88" /></g>
+      </svg>
+    </div>
+  </div>
 
   <header class="topbar">
     <div class="topbar__inner">
@@ -56,10 +90,194 @@
     </div>
   </header>
 
-  <main class="workspace" id="workspace">
-    <h1 class="visually-hidden">Build your A4 CV</h1>
+  <main id="workspace">
+    <section class="hero-showcase" id="hero-showcase" aria-labelledby="hero-title">
+      <div class="hero-showcase__inner">
+        <div class="hero-copy">
+          <div class="hero-badge-row">
+            <span class="hero-badge"><span class="hero-badge__dot" aria-hidden="true"></span>5-minute CV builder · Auto-saved · No sign-up</span>
+          </div>
 
-    <div class="wizard" id="wizard">
+          <h1 class="hero-headline" id="hero-title" aria-label="A CV you’ll be proud to send — crafted in 6 guided steps.">
+            <span id="hero-typed-output">A CV you’ll be <span class="hero-accent-phrase">proud to send</span> — crafted in <span class="hero-underline">6 guided steps</span>.</span><span id="hero-typing-caret" class="hero-typing-caret" aria-hidden="true"></span>
+          </h1>
+
+          <div class="hero-subcopy-wrap">
+            <div class="cracker-burst-layer" id="cracker-burst-layer" aria-hidden="true"></div>
+            <p class="hero-subcopy hero-sync-reveal" id="hero-subcopy">ATS-friendly Indian A4 layouts, a smart template pick, and a WhatsApp-ready PDF. Two layouts download completely free — upgrade to Executive only if you want it for ₹25.</p>
+          </div>
+
+          <div class="hero-offer-strip hero-sync-reveal hero-sync-reveal--delay" id="hero-offer-strip">
+            <span class="hero-offer-pill"><span class="hero-offer-tag hero-offer-tag--free">Free</span><span>Unlimited Download on 2 Layouts</span></span>
+            <span class="hero-offer-pill"><span class="hero-offer-tag hero-offer-tag--exec">Executive · ₹25</span><span>One-time upgrade, taxes included</span></span>
+          </div>
+
+          <div class="hero-flow" id="wizard-preview">
+            <div class="hero-flow__head">
+              <div>
+                <p class="hero-flow__eyebrow">Guided Steps Flow</p>
+                <h2 class="hero-flow__title">Six quick steps, auto-saved in your browser</h2>
+              </div>
+              <span class="hero-flow__step-label" id="wizard-step-preview-label">Step 1/6 · Details</span>
+            </div>
+
+            <div class="hero-steps" role="group" aria-label="Wizard steps">
+              <button type="button" class="step-pill is-active" data-step="0" aria-pressed="true">
+                <span class="step-pill__title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5"/><path d="M9 12h6"/><path d="M9 15.5h4"/></svg>1 · Details</span>
+                <span class="step-pill__desc">Name, contact, photo</span>
+              </button>
+              <button type="button" class="step-pill" data-step="1" aria-pressed="false">
+                <span class="step-pill__title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 10h12"/><path d="M4 14h16"/><path d="M4 18h9"/></svg>2 · Summary</span>
+                <span class="step-pill__desc">2–3 lines + sample chips</span>
+              </button>
+              <button type="button" class="step-pill" data-step="2" aria-pressed="false">
+                <span class="step-pill__title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.2A2.2 2.2 0 0 1 11.2 3h1.6A2.2 2.2 0 0 1 15 5.2V7"/><path d="M3 12.2h18"/></svg>3 · Experience</span>
+                <span class="step-pill__desc">Work roles or projects</span>
+              </button>
+              <button type="button" class="step-pill" data-step="3" aria-pressed="false">
+                <span class="step-pill__title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-4.5L21 9l-9 4.5L3 9z"/><path d="M7 11.2V16c0 1.5 2.2 2.7 5 2.7s5-1.2 5-2.7v-4.8"/></svg>4 · Education</span>
+                <span class="step-pill__desc">10th, 12th, Degree</span>
+              </button>
+              <button type="button" class="step-pill" data-step="4" aria-pressed="false">
+                <span class="step-pill__title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/><path d="M18 14l.9 2.1 2.1.9-2.1.9L18 20l-.9-2.1-2.1-.9 2.1-.9L18 14z"/></svg>5 · Skills</span>
+                <span class="step-pill__desc">Skill chips &amp; Language</span>
+              </button>
+              <button type="button" class="step-pill step-pill--whatsapp" data-step="5" data-hero-action="preview" aria-pressed="false">
+                <span class="step-pill__title"><svg viewBox="0 0 24 24" class="step-pill__icon--whatsapp" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>6 · Download PDF</span>
+                <span class="step-pill__desc">Share on WhatsApp</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="hero-stage-col">
+          <div class="hero-stage">
+            <div class="cv-3d-stack" id="cv-3d-stack">
+              <div class="cv-3d-backing-1" aria-hidden="true"></div>
+              <div class="cv-3d-backing-2" aria-hidden="true"></div>
+              <article class="cv-3d-card" id="cv-3d-card" aria-label="Sample Executive CV preview">
+                <div class="cv-3d-sheen" id="cv-3d-sheen" aria-hidden="true"></div>
+                <div class="a4-sheet">
+                  <div class="a4-ribbon" aria-hidden="true"></div>
+                  <div class="a4-avatar-ring">
+                    <span class="a4-avatar" aria-hidden="true">
+                      <span class="a4-avatar__fallback">AS</span>
+                      <img class="a4-avatar__img" src="./portrait.jpg" alt="" onerror="this.style.display='none'">
+                    </span>
+                  </div>
+                  <div class="a4-grid">
+                    <aside class="a4-sidebar">
+                      <div class="a4-sidebar__body">
+                        <section class="a4-block">
+                          <h4 class="a4-sec-head">Contact</h4>
+                          <ul class="a4-contact">
+                            <li><span class="a4-contact__label">Location</span><span>Guwahati, Assam</span></li>
+                            <li><span class="a4-contact__label">Phone</span><span>+91 98640 42190</span></li>
+                            <li><span class="a4-contact__label">Email</span><span>ananya.sharma@email.in</span></li>
+                          </ul>
+                        </section>
+                        <section class="a4-block">
+                          <h4 class="a4-sec-head">Profile Summary</h4>
+                          <p class="a4-body-copy">Regional sales leader with 8+ years in B2B strategy, team leadership and revenue growth across Northeast India.</p>
+                        </section>
+                        <section class="a4-block">
+                          <h4 class="a4-sec-head">Skills</h4>
+                          <ul class="a4-check-list">
+                            <li><span aria-hidden="true">✓</span><span>Strategic Planning</span></li>
+                            <li><span aria-hidden="true">✓</span><span>B2B Sales &amp; Growth</span></li>
+                            <li><span aria-hidden="true">✓</span><span>Team Leadership</span></li>
+                            <li><span aria-hidden="true">✓</span><span>Key Account Management</span></li>
+                            <li><span aria-hidden="true">✓</span><span>Market Research</span></li>
+                          </ul>
+                        </section>
+                        <section class="a4-block">
+                          <h4 class="a4-sec-head">Languages</h4>
+                          <ul class="a4-lang-list">
+                            <li><span>English</span><small>Fluent</small></li>
+                            <li><span>Hindi</span><small>Native</small></li>
+                            <li><span>Assamese</span><small>Native</small></li>
+                          </ul>
+                        </section>
+                      </div>
+                    </aside>
+                    <div class="a4-main">
+                      <header class="a4-name">
+                        <div class="a4-name__meta">
+                          <span class="a4-name__role">Regional Sales &amp; Strategy Head</span>
+                        </div>
+                        <p class="a4-name__first">Ananya</p>
+                        <p class="a4-name__last">Sharma</p>
+                      </header>
+
+                      <section class="a4-block">
+                        <h4 class="a4-sec-head">Leadership Experience</h4>
+                        <div class="a4-role">
+                          <p class="a4-role__org">Brahmaputra Consulting Group</p>
+                          <p class="a4-role__title">Regional Business Head</p>
+                          <p class="a4-role__meta">Guwahati, Assam | 04/2023 – Present</p>
+                          <ul class="a4-bullet-list">
+                            <li><span aria-hidden="true">•</span><span>Executed a regional B2B sales strategy that lifted annual revenue by 40% within one year.</span></li>
+                            <li><span aria-hidden="true">•</span><span>Pursued new enterprise partnerships through structured market research.</span></li>
+                          </ul>
+                        </div>
+                        <div class="a4-role">
+                          <p class="a4-role__org">Apex India Retail Corp</p>
+                          <p class="a4-role__title">Area Sales Manager</p>
+                          <p class="a4-role__meta">Guwahati, Assam | 06/2021 – 03/2023</p>
+                          <ul class="a4-bullet-list">
+                            <li><span aria-hidden="true">•</span><span>Achieved consistent quarterly sales targets by prospecting and closing new accounts across Northeast India.</span></li>
+                            <li><span aria-hidden="true">•</span><span>Conducted product demonstrations and tailored commercial proposals for key clients.</span></li>
+                          </ul>
+                        </div>
+                        <div class="a4-role">
+                          <p class="a4-role__org">North-East Research Agency</p>
+                          <p class="a4-role__title">Senior Market Analyst</p>
+                          <p class="a4-role__meta">Guwahati, Assam | 07/2020 – 05/2021</p>
+                          <ul class="a4-bullet-list">
+                            <li><span aria-hidden="true">•</span><span>Conducted in-depth market research and competitor analysis to guide regional decision-making.</span></li>
+                            <li><span aria-hidden="true">•</span><span>Prepared comprehensive executive market reports and demand forecasts.</span></li>
+                          </ul>
+                        </div>
+                      </section>
+
+                      <section class="a4-block">
+                        <h4 class="a4-sec-head">Education</h4>
+                        <div class="a4-edu">
+                          <p class="a4-edu__degree">Master of Business Administration</p>
+                          <p class="a4-edu__school">Gauhati University</p>
+                          <p class="a4-edu__meta">Guwahati, Assam | 2018 – 2020</p>
+                        </div>
+                        <div class="a4-edu">
+                          <p class="a4-edu__degree">Bachelor of Commerce in Marketing</p>
+                          <p class="a4-edu__school">Cotton University</p>
+                          <p class="a4-edu__meta">Guwahati, Assam | 2015 – 2018</p>
+                        </div>
+                      </section>
+
+                      <div class="a4-declaration" style="margin-top: auto; padding-top: 0.9cqw; border-top: 1px solid rgba(15, 23, 42, 0.08); display: flex; align-items: flex-end; justify-content: space-between; gap: 2cqw;">
+                        <div style="max-width: 66%;">
+                          <p style="margin: 0 0 0.35cqw; font-size: 1.55cqw; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: #0f172a;">Declaration</p>
+                          <p style="margin: 0; font-size: 1.48cqw; line-height: 1.34; color: #334155;">I hereby declare that the information furnished above is true and correct to the best of my knowledge.</p>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.2cqw;">
+                          <svg viewBox="0 0 190 46" style="width: 15.5cqw; height: 4.3cqw; display: block; overflow: visible;" aria-hidden="true">
+                            <text x="4" y="33" textLength="180" lengthAdjust="spacingAndGlyphs" fill="#1e1b4b" stroke="#1e1b4b" stroke-width="0.5" paint-order="stroke fill" font-family="'Segoe Script','Brush Script MT','Snell Roundhand','Lucida Handwriting','Apple Chancery',cursive" font-size="32" font-style="italic" transform="rotate(-3 95 26)">Ananya Sharma</text>
+                          </svg>
+                          <p style="margin: 0.2cqw 0 0; font-size: 1.42cqw; font-weight: 600; color: #0f172a;">Ananya Sharma</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+            <p class="hero-caption">210mm × 297mm · Executive Preview</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div class="wizard" id="wizard">
       <!-- Progress strip: stays under the header while the user scrolls. -->
       <div class="wizard__bar" id="wizard-bar">
         <div class="wizard__bar-row">
@@ -117,51 +335,7 @@
               <p class="wizard__hint">About 5 minutes · auto-saved · no sign-up.</p>
             </header>
 
-            <!-- Five-second trust pitch: real product benefits, an honest launch offer and no fake urgency. -->
-            <section class="pitch" aria-labelledby="pitch-title">
-              <div class="pitch__hero">
-                <p class="pitch__eyebrow">5-minute CV builder</p>
-                <p class="pitch__headline" id="pitch-title">A CV you’ll be proud to send.</p>
-                <p class="pitch__sub">ATS-friendly A4 layouts, a smart template pick and a WhatsApp-ready PDF. Build free, preview first, pay only to download.</p>
-              </div>
-              <div class="pitch__offer" id="pitch-offer">
-                <span class="pitch__offer-tag">Launch offer</span>
-                <span class="pitch__offer-price">from <strong>₹15</strong> <s>₹30</s></span>
-                <span class="pitch__offer-note">up to 75% off · taxes included</span>
-              </div>
-              <ul class="pitch__features">
-                <li class="pitch__feature">
-                  <span class="pitch__feature-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5"/><path d="m8.8 13 1.7 1.8 3.2-3.4"/></svg>
-                  </span>
-                  <span class="pitch__feature-text"><strong>ATS-friendly</strong><small>Clean A4 structure recruiters can scan</small></span>
-                </li>
-                <li class="pitch__feature">
-                  <span class="pitch__feature-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12l1-8Z"/></svg>
-                  </span>
-                  <span class="pitch__feature-text"><strong>Quick &amp; easy</strong><small>Five guided steps, auto-saved</small></span>
-                </li>
-                <li class="pitch__feature">
-                  <span class="pitch__feature-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="6" r="2.2"/><circle cx="17" cy="18" r="2.2"/><path d="m8 11 7-4"/><path d="m8 13 7 4"/></svg>
-                  </span>
-                  <span class="pitch__feature-text"><strong>WhatsApp shareable</strong><small>Download or share your PDF in one tap</small></span>
-                </li>
-                <li class="pitch__feature">
-                  <span class="pitch__feature-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.3 13.3 20.5a2 2 0 0 1-2.8 0l-7-7a2 2 0 0 1-.6-1.5l.4-6.6a2 2 0 0 1 1.9-1.9l6.6-.4a2 2 0 0 1 1.5.6l7 7a2 2 0 0 1 0 2.8Z"/><circle cx="8.2" cy="8.2" r="1.4"/></svg>
-                  </span>
-                  <span class="pitch__feature-text"><strong>Lowest cost</strong><small>One-time payment from ₹15</small></span>
-                </li>
-              </ul>
-              <ul class="pitch__trust" aria-label="Why you can start safely">
-                <li>No sign-up</li>
-                <li>No card to start</li>
-                <li>Free preview</li>
-                <li>Secure checkout</li>
-              </ul>
-            </section>
+            <!-- The marketing pitch now lives in the full-width hero above the wizard (#hero-showcase). -->
 
             <div class="field-grid">
               <div class="field field--full">
@@ -450,6 +624,31 @@
         </div>
       </div>
     </div>
+    </div>
+
+    <section class="hero-cta" id="start-building" aria-labelledby="hero-cta-title">
+      <div class="hero-cta__inner">
+        <div class="hero-cta__card">
+          <div class="hero-cta__text">
+            <p class="hero-cta__eyebrow">Ready in under 5 minutes</p>
+            <h2 class="hero-cta__title" id="hero-cta-title">Build and download your print-ready A4 CV today</h2>
+            <p class="hero-cta__copy">Preview all three layouts free with your own details. Download <strong>Fresher Clean</strong> or <strong>Structured Pro</strong> at zero cost, or unlock the <strong>Executive</strong> layout for a one-time ₹25.</p>
+            <div class="hero-cta__points">
+              <span><strong aria-hidden="true">✓</strong> No account required</span>
+              <span><strong aria-hidden="true">✓</strong> Auto-saved locally</span>
+              <span><strong aria-hidden="true">✓</strong> Instant WhatsApp-ready PDF</span>
+            </div>
+          </div>
+          <div class="hero-cta__actions">
+            <button class="btn btn--primary hero-cta__button" id="hero-start-btn" type="button">
+              <span>Start Building Your CV</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </button>
+            <span class="hero-cta__note">Free preview · No credit card needed for free layouts</span>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <!-- Read-only view shown after a successful payment / recovery -->
   <section class="locked" id="locked-panel" hidden aria-live="polite">
@@ -478,7 +677,7 @@
             <small>A product of Pixara Solutions</small>
           </span>
         </a>
-        <p class="footer__note">Clean, ATS-friendly A4 CVs. Launch offer prices include applicable taxes.</p>
+        <p class="footer__note">Clean, ATS-friendly A4 CVs. Two layouts are free; Executive is ₹25, taxes included.</p>
       </div>
       <div class="footer__col footer__col--policies">
         <p class="footer__label">Policies</p>
@@ -617,21 +816,21 @@
   <div class="render-host" id="pdf-host" aria-hidden="true"></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <!-- PREVIEW MODAL — watermarked canvas only, no inspectable template markup -->
+  <!-- PREVIEW MODAL — raster canvas only (watermarked for the paid Executive layout), no inspectable template markup -->
   <div class="modal" id="preview-modal" hidden>
     <div class="modal__backdrop" data-close-modal="preview"></div>
     <div class="modal__sheet modal__sheet--tall" role="dialog" aria-modal="true" aria-labelledby="preview-title">
       <header class="modal__head">
         <div>
           <h2 class="modal__title" id="preview-title">Preview <span class="modal__title-tpl" id="preview-tpl-name"></span></h2>
-          <p class="modal__sub">Preview free. Pay only to download the clean PDF.</p>
-          <p class="modal__meta">A4 · 297mm · Secure checkout · Launch offer price includes applicable taxes. <a href="terms.html#refund-cancellation" target="_blank" rel="noopener">Refund policy</a></p>
+          <p class="modal__sub">Preview free. Fresher Clean and Structured Pro download free — pay only for the Executive layout.</p>
+          <p class="modal__meta">A4 · 297mm · Free layouts download instantly · Executive is a one-time ₹25, taxes included. <a href="terms.html#refund-cancellation" target="_blank" rel="noopener">Refund policy</a></p>
           <p class="preview__offer" id="preview-offer"></p>
         </div>
         <button class="icon-btn" type="button" data-close-modal="preview" aria-label="Close preview">✕</button>
       </header>
       <div class="modal__body" id="preview-body">
-        <p class="preview__hint">Choose a layout below. Pinch to zoom; text can’t be copied from this preview.</p>
+        <p class="preview__hint">Choose a layout below. The first two download free; Executive is a paid upgrade. Pinch to zoom; text can’t be copied from this preview.</p>
         <p class="preview__reason" id="preview-layout-reason"></p>
         <div class="preview__layouts" id="preview-layouts" role="radiogroup" aria-label="Choose a CV template" aria-orientation="horizontal" aria-describedby="preview-layout-reason"></div>
         <div class="preview__stage" id="preview-stage"></div>
@@ -647,7 +846,7 @@
           <div class="preview__palettes-track" id="palette-grid" role="radiogroup" aria-label="CV colour"></div>
           <button class="preview__palette-reset" type="button" id="btn-palette-default" aria-label="Use template colour" title="Use template colour">↺</button>
         </div>
-        <button class="btn btn--primary" type="button" id="btn-pay" disabled>Pay ₹15 &amp; Download PDF</button>
+        <button class="btn btn--primary" type="button" id="btn-pay" disabled>Download PDF</button>
       </footer>
       <p class="visually-hidden" id="palette-status" aria-live="polite"></p>
       <p class="visually-hidden" id="preview-layout-status" role="status"></p>

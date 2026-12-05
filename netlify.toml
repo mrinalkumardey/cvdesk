@@ -1,10 +1,16 @@
 [build]
   publish = "."
 
-# DEMO_MODE is still enabled: keep the public test deployment out of search
-# results until the paid Razorpay/Supabase flow is live. Remove this header
-# block when the production payment flow takes over.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
+# Keeps the demo-style deployment out of search results. Remove this header
+# block after the Razorpay key id + Supabase URL/publishable key are filled in
+# js/config.js and the create-order / verify-payment functions are deployed
+# (i.e. once live checkout is on).
+
+# Keep the server-side function source out of the public site. Netlify would
+# otherwise publish everything in the repo (publish = "."). No secrets live in
+# these files, but there is no reason to serve them.
+[[redirects]]
+  from = "/supabase/*"
+  to = "/"
+  status = 404
+  force = true

@@ -184,11 +184,13 @@ async function preparePage(html, host) {
 }
 
 /**
- * Renders a watermarked raster preview.
- * @param {{ html: string, host: HTMLElement, badgeText?: string }} options
+ * Renders a raster preview.
+ * @param {{ html: string, host: HTMLElement, badgeText?: string, watermark?: boolean }} options
+ *   `watermark` defaults to true. Free layouts pass false so their preview and
+ *   download are clean; only paid layouts bake in the anti-copy watermark.
  * @returns {Promise<{ canvas: HTMLCanvasElement, fits: boolean, overflowPx: number, density: number, fill: number, contentPx: number }>}
  */
-export async function renderPreview({ html, host, badgeText = '' }) {
+export async function renderPreview({ html, host, badgeText = '', watermark = true }) {
   const html2canvas = await loadHtml2Canvas();
   const { page, fit } = await preparePage(html, host);
 
@@ -213,7 +215,7 @@ export async function renderPreview({ html, host, badgeText = '' }) {
     host.innerHTML = '';
   }
 
-  applyWatermark(canvas, { badgeText });
+  if (watermark) applyWatermark(canvas, { badgeText });
   return { canvas, ...fit };
 }
 

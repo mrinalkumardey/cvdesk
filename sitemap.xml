@@ -2,25 +2,49 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://cvdesk.in/</loc>
-    <lastmod>2026-11-29</lastmod>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://cvdesk.in/fresher-cv-format.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://cvdesk.in/job-biodata-format.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://cvdesk.in/whatsapp-cv-maker.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://cvdesk.in/ats-resume-maker-india.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://cvdesk.in/contact.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://cvdesk.in/privacy.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://cvdesk.in/terms.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>

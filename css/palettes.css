@@ -179,3 +179,223 @@
   --cv-bar-bg: #ffedd5;
   --cv-bar-ink: #7c2d12;
 }
+/* ==========================================================================
+   Signature palettes for layouts 4–7 (premium). Each block sets the shared
+   accent tokens plus the structural rail / banner / crest / strip tokens that
+   only those layouts use. No colour picker exposes these: one layout, one
+   matched palette.
+   ========================================================================== */
+
+/* 4. Tech Split — graphite rail with teal + cyan accents */
+.cv-palette--graphite {
+  --cv-accent: #0f766e;
+  --cv-accent-2: #0891b2;
+  --cv-accent-3: #0e7490;
+  --cv-tint: #ecfeff;
+  --cv-tint-2: #f0fdfa;
+  --cv-zebra: #f0fdfa;
+  --cv-panel-border: #a5f3fc;
+  --cv-date: #0e7490;
+  --cv-table-head-bg: #cffafe;
+  --cv-table-head-ink: #155e75;
+  --cv-head-bg: #f8fafc;
+  --cv-head-border: #cbd5e1;
+  --cv-head-rule: #0891b2;
+  --cv-head-ink: #0f172a;
+  --cv-head-accent: #0e7490;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #0f172a;
+  --cv-head-sep: #0891b2;
+  --cv-photo-ring: #22d3ee;
+  --cv-photo-bg: #cffafe;
+  --cv-side-bg: #f1f5f9;
+  --cv-side-border: #0f766e;
+  --cv-side-heading: #0e7490;
+  --cv-side-heading-line: #cbd5e1;
+  --cv-side-label: #0f766e;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #cbd5e1;
+  --cv-side-chip-ink: #155e75;
+  --cv-side-chip-bar: #22d3ee;
+  --cv-bar-bg: #cffafe;
+  --cv-bar-ink: #155e75;
+  --cv-rail-bg: #0f172a;
+  --cv-rail-ink: #e2e8f0;
+  --cv-rail-soft: #cbd5e1;
+  --cv-rail-accent: #5eead4;
+  --cv-rail-line: rgba(255, 255, 255, 0.14);
+  --cv-rail-chip-bg: rgba(255, 255, 255, 0.08);
+  --cv-rail-chip-ink: #e2e8f0;
+  --cv-banner-bg: #f1f5f9;
+  --cv-banner-ink: #0f172a;
+  --cv-banner-rule: #cbd5e1;
+  --cv-crest-bg: #0f172a;
+  --cv-crest-ink: #ffffff;
+  --cv-crest-ring: #5eead4;
+  --cv-strip-bg: #f8fafc;
+  --cv-strip-border: #cbd5e1;
+  --cv-divider: #cbd5e1;
+  --cv-node: #0f766e;
+}
+
+/* 5. Vanguard Crest — heritage navy crest with gold rulework */
+.cv-palette--crest {
+  --cv-accent: #1e3a8a;
+  --cv-accent-2: #b45309;
+  --cv-accent-3: #d97706;
+  --cv-tint: #eff6ff;
+  --cv-tint-2: #fffbeb;
+  --cv-zebra: #f8fafc;
+  --cv-panel-border: #bfdbfe;
+  --cv-date: #b45309;
+  --cv-table-head-bg: #dbeafe;
+  --cv-table-head-ink: #1e3a8a;
+  --cv-head-bg: #f8fafc;
+  --cv-head-border: #dbeafe;
+  --cv-head-rule: #b45309;
+  --cv-head-ink: #1e1b4b;
+  --cv-head-accent: #b45309;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #1e1b4b;
+  --cv-head-sep: #b45309;
+  --cv-photo-ring: #d4af37;
+  --cv-photo-bg: #eff6ff;
+  --cv-side-bg: #f8fafc;
+  --cv-side-border: #1e3a8a;
+  --cv-side-heading: #b45309;
+  --cv-side-heading-line: #e2e8f0;
+  --cv-side-label: #1e3a8a;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #e2e8f0;
+  --cv-side-chip-ink: #1e3a8a;
+  --cv-side-chip-bar: #d4af37;
+  --cv-bar-bg: #dbeafe;
+  --cv-bar-ink: #1e3a8a;
+  --cv-rail-bg: #1e3a8a;
+  --cv-rail-ink: #f8fafc;
+  --cv-rail-soft: #dbeafe;
+  --cv-rail-accent: #eab308;
+  --cv-rail-line: rgba(255, 255, 255, 0.18);
+  --cv-rail-chip-bg: rgba(255, 255, 255, 0.1);
+  --cv-rail-chip-ink: #f8fafc;
+  --cv-banner-bg: #f8fafc;
+  --cv-banner-ink: #1e1b4b;
+  --cv-banner-rule: #d4af37;
+  --cv-crest-bg: #1e3a8a;
+  --cv-crest-ink: #ffffff;
+  --cv-crest-ring: #d4af37;
+  --cv-strip-bg: #fffbeb;
+  --cv-strip-border: #e2e8f0;
+  --cv-divider: #cbd5e1;
+  --cv-node: #b45309;
+}
+
+
+
+/* 6. Executive Navy — deep navy rail under a light slate banner */
+.cv-palette--navy {
+  --cv-accent: #1e3a8a;
+  --cv-accent-2: #0284c7;
+  --cv-accent-3: #0ea5e9;
+  --cv-tint: #eff6ff;
+  --cv-tint-2: #f0f9ff;
+  --cv-zebra: #f8fafc;
+  --cv-panel-border: #cbd5e1;
+  --cv-date: #0369a1;
+  --cv-table-head-bg: #e0f2fe;
+  --cv-table-head-ink: #1e3a8a;
+  --cv-head-bg: #f8fafc;
+  --cv-head-border: #cbd5e1;
+  --cv-head-rule: #1e3a8a;
+  --cv-head-ink: #0f172a;
+  --cv-head-accent: #1e3a8a;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #0f172a;
+  --cv-head-sep: #0284c7;
+  --cv-photo-ring: #7dd3fc;
+  --cv-photo-bg: #e0f2fe;
+  --cv-side-bg: #f1f5f9;
+  --cv-side-border: #1e3a8a;
+  --cv-side-heading: #1e40af;
+  --cv-side-heading-line: #cbd5e1;
+  --cv-side-label: #1d4ed8;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #cbd5e1;
+  --cv-side-chip-ink: #1e3a8a;
+  --cv-side-chip-bar: #38bdf8;
+  --cv-bar-bg: #e0f2fe;
+  --cv-bar-ink: #1e3a8a;
+  --cv-rail-bg: #172554;
+  --cv-rail-ink: #e2e8f0;
+  --cv-rail-soft: #cbd5e1;
+  --cv-rail-accent: #7dd3fc;
+  --cv-rail-line: rgba(255, 255, 255, 0.14);
+  --cv-rail-chip-bg: rgba(255, 255, 255, 0.08);
+  --cv-rail-chip-ink: #e2e8f0;
+  --cv-banner-bg: #f1f5f9;
+  --cv-banner-ink: #0f172a;
+  --cv-banner-rule: #94a3b8;
+  --cv-crest-bg: #172554;
+  --cv-crest-ink: #ffffff;
+  --cv-crest-ring: #7dd3fc;
+  --cv-strip-bg: #f1f5f9;
+  --cv-strip-border: #cbd5e1;
+  --cv-divider: #cbd5e1;
+  --cv-node: #1d4ed8;
+}
+
+/* 7. Centered Executive — cobalt rules on platinum, amber achievement strip */
+.cv-palette--centric {
+  --cv-accent: #1d4ed8;
+  --cv-accent-2: #b45309;
+  --cv-accent-3: #d97706;
+  --cv-tint: #eef2ff;
+  --cv-tint-2: #fffbeb;
+  --cv-zebra: #f8fafc;
+  --cv-panel-border: #dbeafe;
+  --cv-date: #1e40af;
+  --cv-table-head-bg: #e0e7ff;
+  --cv-table-head-ink: #3730a3;
+  --cv-head-bg: #ffffff;
+  --cv-head-border: #e2e8f0;
+  --cv-head-rule: #1d4ed8;
+  --cv-head-ink: #0f172a;
+  --cv-head-accent: #1d4ed8;
+  --cv-head-soft: #475569;
+  --cv-head-strong: #0f172a;
+  --cv-head-sep: #b45309;
+  --cv-photo-ring: #c7d2fe;
+  --cv-photo-bg: #eef2ff;
+  --cv-side-bg: #f8fafc;
+  --cv-side-border: #1d4ed8;
+  --cv-side-heading: #1e40af;
+  --cv-side-heading-line: #e2e8f0;
+  --cv-side-label: #1d4ed8;
+  --cv-side-soft: #334155;
+  --cv-side-chip-bg: #ffffff;
+  --cv-side-chip-border: #dbeafe;
+  --cv-side-chip-ink: #1e40af;
+  --cv-side-chip-bar: #f59e0b;
+  --cv-bar-bg: #e0e7ff;
+  --cv-bar-ink: #3730a3;
+  --cv-rail-bg: #1e3a8a;
+  --cv-rail-ink: #f8fafc;
+  --cv-rail-soft: #dbeafe;
+  --cv-rail-accent: #fbbf24;
+  --cv-rail-line: rgba(255, 255, 255, 0.18);
+  --cv-rail-chip-bg: rgba(255, 255, 255, 0.1);
+  --cv-rail-chip-ink: #f8fafc;
+  --cv-banner-bg: #f8fafc;
+  --cv-banner-ink: #0f172a;
+  --cv-banner-rule: #cbd5e1;
+  --cv-crest-bg: #1d4ed8;
+  --cv-crest-ink: #ffffff;
+  --cv-crest-ring: #f59e0b;
+  --cv-strip-bg: #f8fafc;
+  --cv-strip-border: #dbeafe;
+  --cv-divider: #cbd5e1;
+  --cv-node: #1d4ed8;
+}

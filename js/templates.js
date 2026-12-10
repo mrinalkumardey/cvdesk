@@ -125,6 +125,104 @@ function photoBox(src, className) {
   return photo ? `<div class="${className}"><img src="${photo}" alt=""></div>` : '';
 }
 
+/** Monogram shown when the user has not added a profile photo. */
+export function initialsFor(fullName) {
+  const words = String(fullName ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return 'CV';
+  const first = words[0].charAt(0);
+  const last = words.length > 1 ? words[words.length - 1].charAt(0) : '';
+  return `${first}${last}`.toUpperCase();
+}
+
+/**
+ * Photo-or-initials badge used by the four premium layouts. Both branches keep
+ * the same outer class, so switching between photo and monogram never shifts the
+ * surrounding geometry.
+ */
+function avatarBadge(personal = {}, className) {
+  const photo = safePhoto(personal.photo);
+  if (photo) return `<div class="${className}"><img src="${photo}" alt=""></div>`;
+  return `<div class="${className} ${className}--initials"><span aria-hidden="true">${escapeHtml(
+    initialsFor(personal.fullName)
+  )}</span></div>`;
+}
+
+/**
+ * Compact one-line contact strip ("phone • email • town") for tight headers.
+ * Items are joined with a non-breaking space before each bullet so a wrapped
+ * line can never start with an orphaned separator.
+ */
+function contactStrip(values, className) {
+  const list = toArray(values);
+  if (!list.length) return '';
+  return `<p class="${className}">${list
+    .map((value) => escapeHtml(value))
+    .join('<span class="cv-sep">&nbsp;• </span>')}</p>`;
+}
+
+/** "Label: value" line, used for father's name / DOB / address. */
+function detailLine(entries, className) {
+  const rows = entries.filter(([, value]) => String(value ?? '').trim() !== '');
+  if (!rows.length) return '';
+  return `<p class="${className}">${rows
+    .map(
+      ([label, value]) =>
+        `<span><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</span>`
+    )
+    .join('<span class="cv-sep">&nbsp;• </span>')}</p>`;
+}
+
+/** Father's name + DOB (+ address when the user filled it in). */
+function metaLine(personal = {}, className) {
+  const address = fullAddress(personal);
+  const entries = detailBits(personal);
+  if (address) entries.push(['Address', address]);
+  return detailLine(entries, className);
+}
+
+/**
+ * Timeline rows with an explicit node span instead of a ::before pseudo-element
+ * (html2canvas renders pseudo-elements inconsistently). `variant` is 'job' or
+ * 'project'.
+ */
+function nodeEntries(items, prefix, variant = 'job') {
+  return toArray(items)
+    .map((entry) => {
+      const isProject = variant === 'project';
+      const trailing = isProject ? String(entry.year ?? '').trim() : dateRange(entry);
+      const org = isProject ? '' : String(entry.company ?? '').trim();
+      return `<div class="${prefix}-entry">
+        <span class="${prefix}-entry__node" aria-hidden="true"></span>
+        <div class="${prefix}-entry__top"><span class="${prefix}-entry__title">${escapeHtml(
+          entry.title
+        )}</span>${
+          trailing ? `<span class="${prefix}-entry__dates">${escapeHtml(trailing)}</span>` : ''
+        }</div>
+        ${org ? `<div class="${prefix}-entry__org">${escapeHtml(org)}</div>` : ''}
+        ${bullets(entry.bullets)}
+      </div>`;
+    })
+    .join('');
+}
+
+/** Top three achievement bullets, topped up with certifications then skills. */
+function keyAchievements(cvData = {}, max = 3) {
+  const isFresher = Boolean(cvData.experience?.isFresher);
+  const jobs = isFresher ? [] : toArray(cvData.experience?.items);
+  const projects = isFresher ? toArray(cvData.projects) : [];
+  const sources = [
+    ...jobs.reduce((all, job) => all.concat(toArray(job.bullets)), []),
+    ...projects.reduce((all, project) => all.concat(toArray(project.bullets)), []),
+    ...toArray(cvData.certifications),
+    ...toArray(cvData.skills)
+  ];
+  const picked = [];
+  sources.forEach((item) => {
+    if (picked.length < max && !picked.includes(item)) picked.push(item);
+  });
+  return picked;
+}
+
 function educationTable(items) {
   const rows = toArray(items);
   if (!rows.length) return '';
@@ -184,14 +282,15 @@ function projectEntries(items) {
     .join('');
 }
 
-function declarationBlock(cvData) {
+function declarationBlock(cvData, modifier = '') {
   const declaration = cvData.declaration || {};
   const text = String(declaration.text || '').trim();
   if (!declaration.enabled || !text) return '';
   const name = escapeHtml(cvData.personal?.fullName || '');
   const place = placeLabel(cvData.personal);
   const placeHtml = place ? `Place: ${escapeHtml(place)}` : '';
-  return `<div class="cv-decl">
+  const extraClass = modifier ? ` ${modifier}` : '';
+  return `<div class="cv-decl${extraClass}">
     <p>${escapeHtml(text)}</p>
     <div class="cv-decl__sign"><span>${placeHtml}</span><span>Signature: <strong>${name}</strong></span></div>
   </div>`;
@@ -410,6 +509,282 @@ function renderExecutiveCorp(cvData) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* 4. Tech Split — ₹25 (rounded dark rail + compact contact strip)            */
+/* -------------------------------------------------------------------------- */
+
+function renderTechSplit(cvData) {
+  const personal = cvData.personal || {};
+  const isFresher = Boolean(cvData.experience?.isFresher);
+  const jobs = isFresher ? [] : toArray(cvData.experience?.items);
+  const projects = isFresher ? toArray(cvData.projects) : [];
+  const skills = toArray(cvData.skills);
+  const languages = languageLabels(cvData.languages);
+  const certifications = toArray(cvData.certifications);
+
+  // Compact contact strip: phone, email, location and links in one wrapped line.
+  const strip = contactStrip(
+    [personal.phone, personal.email, fullAddress(personal), personal.linkedin, personal.portfolio],
+    'ts-contact'
+  );
+  const railMeta = detailLine(detailBits(personal), 'ts-rail-meta');
+
+  const rail = `<aside class="ts-rail">
+    ${avatarBadge(personal, 'ts-badge')}
+    <h1 class="ts-name">${escapeHtml(personal.fullName)}</h1>
+    ${roleLine(personal.targetRole, 'ts-role')}
+    ${strip}
+    ${
+      skills.length
+        ? `<h2 class="ts-rail-h2">Skills</h2><ul class="ts-chips">${skills
+            .map((skill) => `<li>${escapeHtml(skill)}</li>`)
+            .join('')}</ul>`
+        : ''
+    }
+    ${
+      certifications.length
+        ? `<h2 class="ts-rail-h2">Certifications</h2><ul class="ts-rail-list">${certifications
+            .map((item) => `<li>${escapeHtml(item)}</li>`)
+            .join('')}</ul>`
+        : ''
+    }
+    ${
+      languages.length
+        ? `<h2 class="ts-rail-h2">Languages</h2><ul class="ts-rail-list">${languages
+            .map((language) => `<li>${escapeHtml(language)}</li>`)
+            .join('')}</ul>`
+        : ''
+    }
+    ${railMeta}
+  </aside>`;
+
+  const main = `<div class="ts-main">
+    ${section('Profile', `<p class="cv-text">${escapeHtml(cvData.summary)}</p>`)}
+    ${jobs.length ? section('Work Experience', nodeEntries(jobs, 'ts')) : ''}
+    ${section('Education', educationTable(cvData.education))}
+    ${projects.length ? section('Academic Projects', nodeEntries(projects, 'ts', 'project')) : ''}
+    ${declarationBlock(cvData)}
+  </div>`;
+
+  return `<article class="cv-page cv-tech ${paletteClass(
+    cvData.paletteId,
+    'tech_split'
+  )}">${rail}${main}</article>`;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. Vanguard Crest — ₹25 (shield crest + single-column timeline)            */
+/* -------------------------------------------------------------------------- */
+
+function renderVanguardCrest(cvData) {
+  const personal = cvData.personal || {};
+  const isFresher = Boolean(cvData.experience?.isFresher);
+  const jobs = isFresher ? [] : toArray(cvData.experience?.items);
+  const projects = isFresher ? toArray(cvData.projects) : [];
+  const skills = toArray(cvData.skills);
+  const languages = languageLabels(cvData.languages);
+  const certifications = toArray(cvData.certifications);
+
+  const contacts = contactStrip(
+    [personal.phone, personal.email, fullAddress(personal)],
+    'vc-contact'
+  );
+  const links = contactStrip(
+    [personal.linkedin, personal.portfolio],
+    'vc-contact vc-contact--links'
+  );
+  const meta = detailLine(detailBits(personal), 'vc-meta');
+
+  const header = `<header class="vc-head">
+    <div class="vc-crest">
+      <div class="vc-crest__plate">${avatarBadge(personal, 'vc-avatar')}</div>
+      <span class="vc-crest__point" aria-hidden="true"></span>
+    </div>
+    <div class="vc-id">
+      <h1 class="vc-name">${escapeHtml(personal.fullName)}</h1>
+      ${roleLine(personal.targetRole, 'vc-role')}
+      ${cvData.summary ? `<p class="vc-profile">${escapeHtml(cvData.summary)}</p>` : ''}
+      <div class="vc-contact-block">${contacts}${links}${meta}</div>
+    </div>
+  </header>`;
+
+  const timeline = `<div class="vc-timeline">
+    ${jobs.length ? section('Work Experience', nodeEntries(jobs, 'vc')) : ''}
+    ${section('Education', educationTable(cvData.education))}
+    ${projects.length ? section('Academic Projects', nodeEntries(projects, 'vc', 'project')) : ''}
+    ${
+      skills.length
+        ? section('Core Skills', `<div class="cv-inline">${joinInline(skills)}</div>`)
+        : ''
+    }
+    ${
+      certifications.length
+        ? section('Certifications', `<div class="cv-inline">${joinInline(certifications)}</div>`)
+        : ''
+    }
+    ${
+      languages.length
+        ? section('Languages', `<div class="cv-inline">${joinInline(languages)}</div>`)
+        : ''
+    }
+    ${declarationBlock(cvData)}
+  </div>`;
+
+  return `<article class="cv-page cv-vanguard ${paletteClass(
+    cvData.paletteId,
+    'vanguard_crest'
+  )}">${header}${timeline}</article>`;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. Executive Navy — ₹25 (deep navy rail + light slate banner)              */
+/* -------------------------------------------------------------------------- */
+
+function renderExecutiveNavy(cvData) {
+  const personal = cvData.personal || {};
+  const isFresher = Boolean(cvData.experience?.isFresher);
+  const jobs = isFresher ? [] : toArray(cvData.experience?.items);
+  const projects = isFresher ? toArray(cvData.projects) : [];
+  const skills = toArray(cvData.skills);
+  const languages = languageLabels(cvData.languages);
+  const certifications = toArray(cvData.certifications);
+
+  const banner = `<header class="en-banner">
+    <div class="en-banner__id">
+      <h1 class="en-name">${escapeHtml(personal.fullName)}</h1>
+      ${roleLine(personal.targetRole, 'en-role')}
+    </div>
+    <div class="en-banner__contact">
+      ${contactStrip([personal.phone, personal.email], 'en-contact')}
+      ${contactStrip([personal.linkedin, personal.portfolio], 'en-contact en-contact--links')}
+    </div>
+  </header>`;
+
+  const contactRows = [
+    ['Location', fullAddress(personal)],
+    ...detailBits(personal)
+  ].filter(([, value]) => String(value ?? '').trim() !== '');
+
+  const rail = `<aside class="en-rail">
+    ${avatarBadge(personal, 'en-avatar')}
+    ${
+      contactRows.length
+        ? `<h2 class="en-rail-h2">Contact</h2><div class="en-rail-contact">${contactRows
+            .map(
+              ([label, value]) =>
+                `<div class="en-rail-row"><span class="en-rail-label">${escapeHtml(
+                  label
+                )}</span><span class="en-rail-value">${escapeHtml(value)}</span></div>`
+            )
+            .join('')}</div>`
+        : ''
+    }
+    ${
+      skills.length
+        ? `<h2 class="en-rail-h2">Skills</h2><ul class="en-rail-list">${skills
+            .map((skill) => `<li>${escapeHtml(skill)}</li>`)
+            .join('')}</ul>`
+        : ''
+    }
+    ${
+      languages.length
+        ? `<h2 class="en-rail-h2">Languages</h2><ul class="en-rail-list">${languages
+            .map((language) => `<li>${escapeHtml(language)}</li>`)
+            .join('')}</ul>`
+        : ''
+    }
+    ${
+      certifications.length
+        ? `<h2 class="en-rail-h2">Certifications</h2><ul class="en-rail-list">${certifications
+            .map((item) => `<li>${escapeHtml(item)}</li>`)
+            .join('')}</ul>`
+        : ''
+    }
+  </aside>`;
+
+  const main = `<div class="en-main">
+    ${section('Professional Profile', `<p class="cv-text">${escapeHtml(cvData.summary)}</p>`)}
+    ${jobs.length ? section('Professional Experience', nodeEntries(jobs, 'en')) : ''}
+    ${section('Education', educationTable(cvData.education))}
+    ${projects.length ? section('Academic Projects', nodeEntries(projects, 'en', 'project')) : ''}
+    ${declarationBlock(cvData)}
+  </div>`;
+
+  return `<article class="cv-page cv-navy ${paletteClass(
+    cvData.paletteId,
+    'executive_navy'
+  )}">${banner}<div class="en-body">${rail}${main}</div></article>`;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. Centered Executive — ₹25 (centered header + achievements strip)         */
+/* -------------------------------------------------------------------------- */
+
+function renderCenteredExecutive(cvData) {
+  const personal = cvData.personal || {};
+  const isFresher = Boolean(cvData.experience?.isFresher);
+  const jobs = isFresher ? [] : toArray(cvData.experience?.items);
+  const projects = isFresher ? toArray(cvData.projects) : [];
+  const skills = toArray(cvData.skills);
+  const languages = languageLabels(cvData.languages);
+  const certifications = toArray(cvData.certifications);
+
+  const contacts = contactStrip(
+    [personal.phone, personal.email, fullAddress(personal), personal.linkedin, personal.portfolio],
+    'ce-contact'
+  );
+  const meta = detailLine(detailBits(personal), 'ce-meta');
+
+  const achievements = keyAchievements(cvData, 3);
+  const strip = achievements.length
+    ? `<table class="ce-strip"><tbody><tr>${achievements
+        .map(
+          (text, index) =>
+            `<td><span class="ce-strip__index" aria-hidden="true">0${
+              index + 1
+            }</span><span class="ce-strip__text">${escapeHtml(text)}</span></td>`
+        )
+        .join('')}</tr></tbody></table>`
+    : '';
+
+  const header = `<header class="ce-head">
+    ${avatarBadge(personal, 'ce-avatar')}
+    <h1 class="ce-name">${escapeHtml(personal.fullName)}</h1>
+    ${roleLine(personal.targetRole, 'ce-role')}
+    ${contacts}
+    ${meta}
+    <span class="ce-rule" aria-hidden="true"></span>
+  </header>`;
+
+  return `<article class="cv-page cv-centered ${paletteClass(
+    cvData.paletteId,
+    'centered_exec'
+  )}">
+    ${header}
+    ${strip}
+    ${section('Profile', `<p class="cv-text">${escapeHtml(cvData.summary)}</p>`)}
+    ${jobs.length ? section('Professional Experience', nodeEntries(jobs, 'ce')) : ''}
+    ${section('Education', educationTable(cvData.education))}
+    ${projects.length ? section('Academic Projects', nodeEntries(projects, 'ce', 'project')) : ''}
+    ${
+      skills.length
+        ? section('Key Skills', `<div class="cv-inline">${joinInline(skills)}</div>`)
+        : ''
+    }
+    ${
+      certifications.length
+        ? section('Certifications', `<div class="cv-inline">${joinInline(certifications)}</div>`)
+        : ''
+    }
+    ${
+      languages.length
+        ? section('Languages', `<div class="cv-inline">${joinInline(languages)}</div>`)
+        : ''
+    }
+    ${declarationBlock(cvData)}
+  </article>`;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Registry                                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -421,13 +796,15 @@ export const TEMPLATES = Object.freeze([
     bestFor: 'Students & first jobs',
     layout: 'single',
     /**
-     * Fresher Clean and Structured Pro are free: `free: true`, `price: 0`.
-     * Only Executive Experience is a paid layout, where `price` is the
-     * launch-offer amount charged and `listPrice` is display-only.
+     * Pricing tiers: Fresher Clean is free (`free: true`, `price: 0`),
+     * Structured Pro is ₹15 and the five executive layouts are ₹25 each.
+     * `price` is the amount actually charged; the server price map in
+     * supabase/functions/_shared/payments.ts must match it.
      */
     free: true,
     price: 0,
     listPrice: 0,
+    note: 'Simple | Best for Fresher',
     blurb: 'Crisp single column with photo, objective, education table and academic projects.',
     features: Object.freeze(['Free to download', 'Project space', 'One-page layout']),
     badge: 'Most popular · Free',
@@ -440,11 +817,12 @@ export const TEMPLATES = Object.freeze([
     tag: 'All-Rounder',
     bestFor: 'All-rounder profiles',
     layout: 'sidebar',
-    free: true,
-    price: 0,
+    free: false,
+    price: 15,
     listPrice: 0,
+    note: 'Focused Skills | 2-3 Years Experience',
     blurb: 'Asymmetric two-column layout with a tinted sidebar for contact, skills and languages.',
-    features: Object.freeze(['Free to download', 'Skills at a glance', 'Two-column layout']),
+    features: Object.freeze(['Skills at a glance', 'Two-column layout', 'One-page layout']),
     docTitle: 'Professional',
     render: renderModernGrid
   }),
@@ -459,9 +837,74 @@ export const TEMPLATES = Object.freeze([
     listPrice: 99,
     blurb: 'Formal corporate look with a bold header bar, competency grid and chronological roles.',
     features: Object.freeze(['Bold header bar', 'Competency grid', 'Chronological roles']),
+    note: 'Bold header · competency grid',
     badge: 'Premium',
     docTitle: 'Executive',
     render: renderExecutiveCorp
+  }),
+  Object.freeze({
+    id: 'tech_split',
+    name: 'Tech Split',
+    tag: 'Tech & Product',
+    bestFor: 'Tech, product & start-up roles',
+    layout: 'rail',
+    free: false,
+    price: 25,
+    listPrice: 0,
+    note: 'Rounded dark rail · contact strip',
+    blurb: 'Rounded graphite rail with a photo or initials badge and a compact contact strip.',
+    features: Object.freeze(['Rounded dark rail', 'Photo or initials badge', 'Contact strip']),
+    badge: 'Premium',
+    docTitle: 'Tech',
+    render: renderTechSplit
+  }),
+  Object.freeze({
+    id: 'vanguard_crest',
+    name: 'Vanguard Crest',
+    tag: 'Leadership',
+    bestFor: 'Managers & senior professionals',
+    layout: 'crest',
+    free: false,
+    price: 25,
+    listPrice: 0,
+    note: 'Shield crest · single-column timeline',
+    blurb: 'Shield crest badge beside a profile block, over one continuous timeline column.',
+    features: Object.freeze(['Shield crest badge', 'Profile block', 'Timeline column']),
+    badge: 'Premium',
+    docTitle: 'Vanguard',
+    render: renderVanguardCrest
+  }),
+  Object.freeze({
+    id: 'executive_navy',
+    name: 'Executive Navy',
+    tag: 'Corporate',
+    bestFor: 'Corporate & consulting roles',
+    layout: 'rail',
+    free: false,
+    price: 25,
+    listPrice: 0,
+    note: 'Navy rail · slate banner',
+    blurb: 'Full-height deep navy rail beneath a light slate banner with the name and contacts.',
+    features: Object.freeze(['Full-height navy rail', 'Slate top banner', 'Labelled contact block']),
+    badge: 'Premium',
+    docTitle: 'Navy',
+    render: renderExecutiveNavy
+  }),
+  Object.freeze({
+    id: 'centered_exec',
+    name: 'Centered Executive',
+    tag: 'Balanced',
+    bestFor: 'Senior profiles with strong results',
+    layout: 'centered',
+    free: false,
+    price: 25,
+    listPrice: 0,
+    note: 'Centered header · achievements strip',
+    blurb: 'Centered avatar and header with a three-column achievements strip and full-width dividers.',
+    features: Object.freeze(['Centered header', 'Achievements strip', 'Full-width dividers']),
+    badge: 'Premium',
+    docTitle: 'Centered',
+    render: renderCenteredExecutive
   })
 ]);
 

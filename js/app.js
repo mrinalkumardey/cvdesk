@@ -17,7 +17,7 @@ import {
   discountPercent,
   escapeHtml
 } from './templates.js';
-import { PALETTES, getPalette, resolvePaletteId } from './palettes.js';
+import { PALETTES, getPalette, resolvePaletteId, paletteClass } from './palettes.js';
 import { createCropper } from './cropper.js';
 import { renderPreview, mountPrintNode, clearHost, loadScript, loadHtml2Canvas } from './preview-guard.js';
 import * as store from './storage.js';
@@ -214,10 +214,13 @@ const state = {
   cvData: createEmptyData(),
   wizardStep: 0,
   locked: null,
+  /**
+   * Open comparison grid:
+   * { templateId, submission, thumbs: { [id]: dataUrl }, fits: { [id]: fit } }
+   */
   preview: null,
   pdf: null,
   paying: false,
-  previewBusy: false,
   previewRequest: 0,
   recoveryToken: ''
 };
@@ -225,8 +228,13 @@ const state = {
 const els = {};
 let saveTimer = null;
 let lastFocused = null;
-/** False until the user taps a template tab in the preview switcher. */
+/** False until the user taps a template card in the preview grid. */
 let userPickedTemplate = false;
+/**
+ * Thumbnail cache for the comparison grid, keyed by a hash of the submitted CV
+ * data. Re-opening the preview without editing anything reuses the rasters.
+ */
+let thumbCache = { key: '', thumbs: {} };
 
 /* --------------------------------- helpers -------------------------------- */
 
@@ -520,7 +528,6 @@ function cacheElements() {
     eduAddLabel: 'education-add-label',
     stateSelect: 'addrState',
     dobInput: 'dob',
-    pitchOffer: 'pitch-offer',
     photoInput: 'photo-input',
     btnPhotoUpload: 'btn-photo-upload',
     photoPreview: 'photo-preview',
@@ -551,18 +558,13 @@ function cacheElements() {
     declarationText: 'declaration-text',
     btnPreview: 'btn-preview',
     btnPay: 'btn-pay',
-    previewStage: 'preview-stage',
     previewWarning: 'preview-warning',
-    previewTplName: 'preview-tpl-name',
     previewBody: 'preview-body',
-    previewBusy: 'preview-busy',
     previewOffer: 'preview-offer',
     previewLayouts: 'preview-layouts',
     previewLayoutReason: 'preview-layout-reason',
     previewLayoutStatus: 'preview-layout-status',
-    paletteGrid: 'palette-grid',
-    btnPaletteDefault: 'btn-palette-default',
-    paletteStatus: 'palette-status',
+    previewRenderStatus: 'preview-render-status',
     renderHost: 'render-host',
     pdfHost: 'pdf-host',
     btnRecover: 'btn-recover',
@@ -595,9 +597,7 @@ function init() {
   populateStateOptions();
   applyDateLimits();
   restoreDraft();
-  renderPitchOffer();
-  renderTemplateSwitcher();
-  renderPalettePicker();
+  renderPreviewCards();
   bindTemplateSwitcher();
   bindFormEvents();
   bindPersona();
@@ -611,7 +611,6 @@ function init() {
   bindSummarySamples();
   bindModals();
   bindActions();
-  bindPalettePicker();
   setupErrorDescriptions();
 
   selectTemplate(state.cvData.templateId || CONFIG.defaultTemplateId, { silent: true });
@@ -676,9 +675,10 @@ function restoreDraft() {
 
 /* --------------------------- pricing & templates -------------------------- */
 
-/** Text shown on the preview CTA (Pay for Executive, download for free layouts). */
+/** Text shown on the preview CTA, matching the selected layout's tier. */
 function ctaLabel(template = getTemplate(state.templateId)) {
-  return isFreeTemplate(template) ? 'Download PDF — Free' : `Pay ${priceLabel(template.price)} & Download PDF`;
+  if (isFreeTemplate(template)) return 'Download PDF';
+  return `Pay ${priceLabel(template.price)} & Download PDF`;
 }
 
 /** True when a saved/built record came from a free layout download. */
@@ -693,29 +693,20 @@ function updateOfferUI(template = getTemplate(state.templateId)) {
         '<strong>Free layout</strong> · download instantly, no payment needed';
     } else {
       const percent = discountPercent(template);
-      els.previewOffer.innerHTML = `Launch offer <strong>${priceLabel(
+      const compareAt =
+        percent && Number(template.listPrice) > 0
+          ? ` · regular <s>${priceLabel(template.listPrice)}</s> · ${percent}% off`
+          : '';
+      els.previewOffer.innerHTML = `<strong>${escapeHtml(template.name)}</strong> · ${priceLabel(
         template.price
-      )}</strong> · regular <s>${priceLabel(template.listPrice)}</s> · ${percent}% off · taxes included`;
+      )}${compareAt} · taxes included`;
     }
   }
   if (els.btnPay) {
     els.btnPay.title = isFreeTemplate(template)
       ? 'Free download — no payment needed.'
-      : `Launch offer ${priceLabel(template.price)} (regular ${priceLabel(
-          template.listPrice
-        )}). Taxes included.`;
+      : `${escapeHtml(template.name)} · ${priceLabel(template.price)} one-time, taxes included.`;
   }
-}
-
-/** Pitch bar: a clean, free-first promo line with no per-layout pricing. */
-function renderPitchOffer() {
-  if (!els.pitchOffer) return;
-  const freeCount = listTemplates().filter(isFreeTemplate).length;
-  if (!freeCount) return;
-
-  els.pitchOffer.innerHTML = `
-    <span class="pitch__offer-tag">Free</span>
-    <span class="pitch__offer-price"><strong>Unlimited Download</strong></span>`;
 }
 
 function filledWorkRoles(cvData) {
@@ -807,38 +798,55 @@ function recommendTemplate(cvData) {
   return recommendationFor(cvData).templateId;
 }
 
-/** Price markup for a layout tab (Free for the free layouts). */
+/**
+ * Tier badge markup for a preview card. The price pill is styled per tier
+ * (`--free` / `data-tier`), independent of the card's signature palette, so the
+ * three price points read at a glance.
+ */
 function templatePriceMarkup(template) {
   if (isFreeTemplate(template)) {
-    return '<span class="layout-tab__price layout-tab__price--free">Free</span>';
+    return '<span class="tpl-card__price tpl-card__price--free">Free</span>';
   }
-  return `<span class="layout-tab__price">${priceLabel(template.price)} <s>${priceLabel(
-    template.listPrice
-  )}</s></span>`;
+  return `<span class="tpl-card__price" data-tier="${Number(template.price)}">${priceLabel(
+    template.price
+  )}</span>`;
 }
 
-/** Accessible price description for a layout tab. */
+/** Accessible price + preview description for a preview card. */
 function templateAriaPrice(template) {
-  if (isFreeTemplate(template)) return 'free download';
-  return `launch offer ${priceLabel(template.price)}, regular ${priceLabel(
-    template.listPrice
-  )}, ${discountPercent(template)}% off`;
+  if (isFreeTemplate(template)) return 'free download, clean preview';
+  return `${priceLabel(template.price)} paid download, watermarked preview`;
 }
 
-function renderTemplateSwitcher() {
+/**
+ * Builds the seven-card comparison grid. Every card starts with a skeleton and
+ * is filled by renderPreviewGrid() as each thumbnail finishes. Paid layouts get
+ * a watermarked thumbnail; Fresher Clean renders clean.
+ */
+function renderPreviewCards() {
   if (!els.previewLayouts) return;
 
   els.previewLayouts.innerHTML = listTemplates()
     .map(
       (template) => `
-      <button class="layout-tab" type="button" role="radio" aria-checked="false" tabindex="-1"
+      <button class="tpl-card ${paletteClass('', template.id)}" type="button" role="radio"
+        aria-checked="false" tabindex="-1"
         id="preview-layout-${template.id}" data-template-id="${template.id}"
         aria-label="${escapeHtml(template.name)} — ${templateAriaPrice(template)}">
-        <span class="layout-tab__name">${escapeHtml(template.name)}</span>
-        <span class="layout-tab__meta">
-          ${templatePriceMarkup(template)}
-          <span class="layout-tab__badge" data-layout-badge hidden>Best fit</span>
+        <span class="tpl-card__thumb" data-thumb>
+          <span class="tpl-card__skeleton" aria-hidden="true">
+            <span class="preview__spinner"></span>
+          </span>
         </span>
+        <span class="tpl-card__body">
+          <span class="tpl-card__name">${escapeHtml(template.name)}</span>
+          <span class="tpl-card__meta">
+            ${templatePriceMarkup(template)}
+            <span class="tpl-card__badge" data-layout-badge hidden>Best fit</span>
+          </span>
+          <span class="tpl-card__note">${escapeHtml(template.note || template.blurb)}</span>
+        </span>
+        <span class="tpl-card__check" aria-hidden="true">✓</span>
       </button>`
     )
     .join('');
@@ -846,27 +854,27 @@ function renderTemplateSwitcher() {
   refreshTemplateSwitcher();
 }
 
-/** Paints selection, the smart-suggested badge and its visible rationale. */
+/** Paints selection, the best-fit badge and the visible rationale. */
 function refreshTemplateSwitcher() {
   const recommendation = recommendationFor(state.cvData);
   const recommendedTemplate = getTemplate(recommendation.templateId);
 
   if (els.previewLayouts) {
-    els.previewLayouts.querySelectorAll('[data-template-id]').forEach((tab) => {
-      const template = getTemplate(tab.dataset.templateId);
+    els.previewLayouts.querySelectorAll('[data-template-id]').forEach((card) => {
+      const template = getTemplate(card.dataset.templateId);
       const selected = template.id === state.templateId;
       const recommended = template.id === recommendation.templateId;
 
-      tab.classList.toggle('is-selected', selected);
-      tab.setAttribute('aria-checked', String(selected));
-      tab.tabIndex = selected ? 0 : -1;
-      tab.disabled = state.previewBusy || state.paying;
-      tab.setAttribute(
+      card.classList.toggle('is-selected', selected);
+      card.setAttribute('aria-checked', String(selected));
+      card.tabIndex = selected ? 0 : -1;
+      card.disabled = state.paying;
+      card.setAttribute(
         'aria-label',
         `${template.name} — ${templateAriaPrice(template)}${recommended ? ', best fit' : ''}`
       );
 
-      const badge = tab.querySelector('[data-layout-badge]');
+      const badge = card.querySelector('[data-layout-badge]');
       if (badge) {
         badge.hidden = !recommended;
         badge.title = recommended ? `Recommended: ${recommendation.reason}` : '';
@@ -889,12 +897,10 @@ function selectTemplate(templateId, { silent = false, picked = null } = {}) {
     state.cvData.templatePicked = Boolean(picked);
   }
 
-  if (els.previewTplName) els.previewTplName.textContent = template.name;
   if (els.btnPay) els.btnPay.textContent = ctaLabel(template);
 
   updateOfferUI(template);
   refreshTemplateSwitcher();
-  setPaletteUI();
   refreshWizardStatus();
 
   if (!silent) markSaved();
@@ -904,9 +910,9 @@ function bindTemplateSwitcher() {
   if (!els.previewLayouts) return;
 
   els.previewLayouts.addEventListener('click', (event) => {
-    const tab = event.target.closest('[data-template-id]');
-    if (!tab || tab.disabled) return;
-    selectPreviewTemplate(tab.dataset.templateId);
+    const card = event.target.closest('[data-template-id]');
+    if (!card || card.disabled) return;
+    selectPreviewTemplate(card.dataset.templateId);
   });
   els.previewLayouts.addEventListener('keydown', handleTemplateSwitcherKeys);
 }
@@ -916,23 +922,23 @@ function handleTemplateSwitcherKeys(event) {
   const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'];
   if (!keys.includes(event.key) || !els.previewLayouts) return;
 
-  const tabs = [...els.previewLayouts.querySelectorAll('[data-template-id]')];
-  const index = tabs.indexOf(document.activeElement);
+  const cards = [...els.previewLayouts.querySelectorAll('[data-template-id]')];
+  const index = cards.indexOf(document.activeElement);
   if (index === -1) return;
 
   event.preventDefault();
   let next = index;
-  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % cards.length;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-    next = (index - 1 + tabs.length) % tabs.length;
+    next = (index - 1 + cards.length) % cards.length;
   }
   if (event.key === 'Home') next = 0;
-  if (event.key === 'End') next = tabs.length - 1;
+  if (event.key === 'End') next = cards.length - 1;
 
-  tabs.forEach((tab, tabIndex) => {
-    tab.tabIndex = tabIndex === next ? 0 : -1;
+  cards.forEach((card, cardIndex) => {
+    card.tabIndex = cardIndex === next ? 0 : -1;
   });
-  tabs[next]?.focus();
+  cards[next]?.focus();
 }
 
 /* ---------------------------------- wizard -------------------------------- */
@@ -2764,7 +2770,13 @@ function buildSubmission() {
   return {
     schemaVersion: 2,
     templateId: state.templateId,
-    paletteId: resolvePaletteId(source.paletteId, state.templateId),
+    /**
+     * Every layout always renders in its own signature palette (see
+     * DEFAULT_PALETTE_BY_TEMPLATE in js/palettes.js). The colour picker was
+     * removed with the seven-template grid, so a stored palette id from an
+     * older draft is deliberately ignored here.
+     */
+    paletteId: '',
     personal: {
       fullName: clean(personal.fullName),
       // Optional on every template; printed as the CV headline when filled.
@@ -3026,6 +3038,21 @@ function validate({ reveal = true, scope = null } = {}) {
 
 /* --------------------------------- preview -------------------------------- */
 
+/** Cheap FNV-1a hash so thumbnail caching never re-serialises large photos. */
+function hashString(value) {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+/**
+ * Opens the comparison grid: every layout is rendered with the user's own data
+ * as a watermarked, low-resolution thumbnail so all seven can be compared at a
+ * glance. The selected card drives the footer CTA — no second inspect modal.
+ */
 async function handlePreview() {
   if (state.locked) return;
 
@@ -3049,309 +3076,200 @@ async function handlePreview() {
       persistDraftNow();
     }
   }
-  refreshTemplateSwitcher();
 
   const template = getTemplate(state.templateId);
   const submission = buildSubmission();
+  const request = ++state.previewRequest;
 
-  els.previewTplName.textContent = template.name;
-  els.btnPay.textContent = ctaLabel(template);
+  state.preview = { templateId: template.id, submission, thumbs: {}, fits: {} };
+
+  if (els.btnPay) {
+    els.btnPay.textContent = ctaLabel(template);
+    els.btnPay.disabled = true;
+    els.btnPay.classList.remove('btn--busy');
+  }
   updateOfferUI(template);
-  els.btnPay.disabled = true;
-  els.previewWarning.hidden = true;
-  els.previewWarning.textContent = '';
-  els.previewStage.innerHTML =
-    '<div class="preview__loading"><span class="preview__spinner" aria-hidden="true"></span><span>Rendering your preview…</span></div>';
-  state.preview = null;
-  state.previewBusy = false;
-  state.previewRequest += 1;
-  const request = state.previewRequest;
-  setPreviewBusy(false);
-  setPaletteUI();
+  updatePreviewWarning(null);
+  if (els.previewRenderStatus) {
+    els.previewRenderStatus.textContent = 'Rendering your seven previews…';
+  }
+  renderPreviewCards();
   openModal('preview');
 
-  try {
-    const html = renderTemplate(template.id, submission);
-    const preview = await renderPreview({
-      html,
-      host: els.renderHost,
-      badgeText: template.name,
-      watermark: !isFreeTemplate(template)
-    });
-    if (request !== state.previewRequest) return;
-
-    state.preview = { ...preview, templateId: template.id, submission };
-    presentPreviewCanvas(preview.canvas, template);
-    setPreviewBusy(false);
-    updatePreviewWarning(preview);
-  } catch (error) {
-    if (request !== state.previewRequest) return;
-    console.warn('[preview]', error);
-    state.preview = null;
-    setPreviewBusy(false);
-    els.previewStage.innerHTML = `<div class="preview__error">
-      <p>${escapeHtml(error.message || 'The preview could not be generated.')}</p>
-      <button class="btn btn--sm btn--ghost" type="button" data-retry-preview>Try again</button>
-    </div>`;
-    els.previewStage.querySelector('[data-retry-preview]')?.addEventListener('click', handlePreview);
-  }
+  renderPreviewGrid(submission, request);
 }
 
 /**
- * Applies a user's manual layout choice while the preview is open. The tab,
- * draft, offer line and Pay CTA update immediately; the watermarked raster is
- * rebuilt from the same submitted CV data as the palette picker.
+ * Renders the seven watermarked thumbnails one at a time (html2canvas is heavy
+ * on phones) with the selected layout first. Re-opening the modal with the same
+ * data reuses cached JPEGs instead of rasterising again.
  */
-async function selectPreviewTemplate(templateId) {
-  if (!state.preview || state.previewBusy || state.paying) return;
+async function renderPreviewGrid(submission, request) {
+  // `meta.updatedAt` changes on every buildSubmission() call, so it is left out
+  // of the cache key; everything that affects the rendered sheet is included.
+  const cacheKey = hashString(JSON.stringify({ ...submission, meta: undefined }));
+  if (thumbCache.key !== cacheKey) thumbCache = { key: cacheKey, thumbs: {}, fits: {} };
+  if (!thumbCache.fits) thumbCache.fits = {};
 
-  const nextTemplate = getTemplate(templateId);
-  if (nextTemplate.id === state.preview.templateId && nextTemplate.id === state.templateId) {
-    refreshTemplateSwitcher();
-    return;
+  const templates = listTemplates();
+  const selectedId = state.preview?.templateId;
+  const ordered = [
+    ...templates.filter((template) => template.id === selectedId),
+    ...templates.filter((template) => template.id !== selectedId)
+  ];
+  const rasterWidth = window.matchMedia('(max-width: 699px)').matches ? 420 : 520;
+
+  let rendered = 0;
+  let failed = 0;
+
+  // Cached thumbnails appear instantly; only the missing ones are rasterised.
+  ordered.forEach((template) => {
+    const cached = thumbCache.thumbs[template.id];
+    if (!cached) return;
+    applyPreviewThumb(template.id, cached);
+    if (thumbCache.fits[template.id] && state.preview) {
+      state.preview.fits[template.id] = thumbCache.fits[template.id];
+    }
+    rendered += 1;
+  });
+
+  if (rendered) {
+    enablePreviewCta();
+    updatePreviewWarning(state.preview?.fits[state.preview?.templateId] || null);
+    if (els.previewRenderStatus) {
+      els.previewRenderStatus.textContent = `Rendering previews — ${rendered} of ${templates.length}…`;
+    }
   }
 
-  const previousTemplateId = state.templateId;
-  const previousPicked = userPickedTemplate;
-  const request = ++state.previewRequest;
-
-  // Make the choice visible and durable before the heavier raster work starts.
-  selectTemplate(nextTemplate.id, { silent: true, picked: true });
-  persistDraftNow();
-  setPreviewBusy(true, 'Switching layout…');
-
-  try {
-    const submission = buildSubmission();
-    const html = renderTemplate(nextTemplate.id, submission);
-    const preview = await renderPreview({
-      html,
-      host: els.renderHost,
-      badgeText: nextTemplate.name,
-      watermark: !isFreeTemplate(nextTemplate)
-    });
+  for (const template of ordered) {
     if (request !== state.previewRequest) return;
+    if (thumbCache.thumbs[template.id]) continue;
 
-    state.preview = { ...preview, templateId: nextTemplate.id, submission };
-    presentPreviewCanvas(preview.canvas, nextTemplate);
-    updatePreviewWarning(preview);
+    try {
+      const html = renderTemplate(template.id, submission);
+      const preview = await renderPreview({
+        html,
+        host: els.renderHost,
+        badgeText: template.name,
+        // Free layouts (Fresher Clean) preview completely clean; every paid
+        // layout keeps the baked-in watermark. The PDF never goes through here.
+        watermark: !isFreeTemplate(template),
+        rasterWidth,
+        watermarkOpacity: 0.16
+      });
+      if (request !== state.previewRequest) return;
 
-    if (els.previewLayoutStatus) {
-      els.previewLayoutStatus.textContent = isFreeTemplate(nextTemplate)
-        ? `Layout changed to ${nextTemplate.name}, free download.`
-        : `Layout changed to ${nextTemplate.name}, ${priceLabel(nextTemplate.price)} launch offer.`;
+      const dataUrl = preview.canvas.toDataURL('image/jpeg', 0.72);
+      thumbCache.thumbs[template.id] = dataUrl;
+      thumbCache.fits[template.id] = preview;
+      if (state.preview) state.preview.fits[template.id] = preview;
+      applyPreviewThumb(template.id, dataUrl);
+      rendered += 1;
+
+      if (template.id === state.preview?.templateId) {
+        enablePreviewCta();
+        updatePreviewWarning(preview);
+      }
+    } catch (error) {
+      console.warn('[preview grid]', template.id, error);
+      failed += 1;
+      markPreviewThumbFailed(template.id);
+      if (template.id === state.preview?.templateId) {
+        enablePreviewCta();
+        updatePreviewWarning(null);
+      }
     }
-  } catch (error) {
+
     if (request !== state.previewRequest) return;
-    console.warn('[preview template]', error);
-    selectTemplate(previousTemplateId, { silent: true, picked: previousPicked });
-    persistDraftNow();
-    toast('Could not switch that layout. Your previous preview is still here.', 'error', 6000);
-  } finally {
-    if (request === state.previewRequest) setPreviewBusy(false);
+    if (els.previewRenderStatus) {
+      els.previewRenderStatus.textContent = `Rendering previews — ${Math.min(
+        rendered,
+        templates.length
+      )} of ${templates.length}…`;
+    }
+  }
+
+  if (request !== state.previewRequest) return;
+  enablePreviewCta();
+  if (els.previewRenderStatus) {
+    els.previewRenderStatus.textContent = failed
+      ? 'Some previews could not be rendered. You can still download the selected layout.'
+      : 'All seven previews are ready. Tap another card to switch layout.';
+  }
+}
+
+/** Swaps a card skeleton for the preview JPEG produced by html2canvas. */
+function applyPreviewThumb(templateId, dataUrl) {
+  const slot = els.previewLayouts?.querySelector(
+    `[data-template-id="${templateId}"] [data-thumb]`
+  );
+  if (!slot) return;
+  slot.innerHTML = `<img class="tpl-card__img" src="${dataUrl}" alt="" decoding="async" draggable="false">`;
+  slot.classList.add('is-ready');
+  slot.classList.remove('is-failed');
+}
+
+function markPreviewThumbFailed(templateId) {
+  const slot = els.previewLayouts?.querySelector(
+    `[data-template-id="${templateId}"] [data-thumb]`
+  );
+  if (!slot) return;
+  slot.innerHTML = '<span class="tpl-card__fallback">Preview unavailable</span>';
+  slot.classList.add('is-failed');
+  slot.classList.remove('is-ready');
+}
+
+/** The CTA stays usable even if a thumbnail fails: the PDF renders on demand. */
+function enablePreviewCta() {
+  if (!els.btnPay || !state.preview) return;
+  els.btnPay.disabled = state.paying;
+}
+
+/**
+ * Single-tap selection. Nothing re-renders — the thumbnails are already in the
+ * grid, so the draft, offer line and CTA label update immediately.
+ */
+function selectPreviewTemplate(templateId) {
+  if (!state.preview || state.paying) return;
+
+  const template = getTemplate(templateId);
+  selectTemplate(template.id, { silent: true, picked: true });
+  state.preview.templateId = template.id;
+  persistDraftNow();
+
+  updatePreviewWarning(state.preview.fits[template.id] || null);
+  enablePreviewCta();
+
+  if (els.previewLayoutStatus) {
+    els.previewLayoutStatus.textContent = isFreeTemplate(template)
+      ? `${template.name} selected — free download.`
+      : `${template.name} selected — ${priceLabel(template.price)} to download.`;
   }
 }
 
 function clearPreview() {
   state.preview = null;
   state.previewRequest += 1;
-  state.previewBusy = false;
-  setPreviewBusy(false);
-  if (!els.previewStage) return;
-  els.previewStage.innerHTML = '';
-  els.previewWarning.hidden = true;
-  els.previewWarning.textContent = '';
-  els.btnPay.disabled = true;
+  if (els.previewLayouts) els.previewLayouts.innerHTML = '';
+  updatePreviewWarning(null);
+  if (els.previewRenderStatus) els.previewRenderStatus.textContent = '';
+  if (els.btnPay) {
+    els.btnPay.disabled = true;
+    els.btnPay.classList.remove('btn--busy');
+  }
 }
 
-/**
- * Puts a watermarked canvas into the preview stage without clearing its scroll
- * position. Used by the first render and every colour re-render.
- */
-function presentPreviewCanvas(canvas, template) {
-  const palette = getPalette(resolvePaletteId(state.cvData.paletteId, template.id)) || PALETTES[0];
-  const { scrollTop, scrollLeft } = els.previewStage;
-
-  // html2canvas leaves an inline width/height (794×1123px). Strip it so the
-  // stylesheet can scale the sheet inside the preview box.
-  canvas.removeAttribute('style');
-  canvas.className = 'preview__canvas';
-  canvas.setAttribute('role', 'img');
-  const prefix = isFreeTemplate(template) ? 'Preview' : 'Watermarked preview';
-  canvas.setAttribute('aria-label', `${prefix} of your ${template.name} CV in ${palette.name}`);
-
-  els.previewStage.innerHTML = '';
-  els.previewStage.appendChild(canvas);
-  els.previewStage.scrollTop = scrollTop;
-  els.previewStage.scrollLeft = scrollLeft;
-}
-
-function updatePreviewWarning(preview) {
+function updatePreviewWarning(fit) {
   if (!els.previewWarning) return;
-  if (preview.fits) {
+  if (!fit || fit.fits) {
     els.previewWarning.hidden = true;
     els.previewWarning.textContent = '';
     return;
   }
   els.previewWarning.hidden = false;
-  els.previewWarning.textContent = `Your CV is about ${Math.round(
-    preview.overflowPx
+  els.previewWarning.textContent = `The selected layout runs about ${Math.round(
+    fit.overflowPx
   )}px longer than one A4 page. Shorten a bullet or remove an entry for a perfectly clean one-page PDF.`;
-}
-
-/* --------------------------------- palettes ------------------------------- */
-
-function renderPalettePicker() {
-  if (!els.paletteGrid) return;
-  els.paletteGrid.innerHTML = PALETTES.map(
-    (palette) => `
-      <button class="palette-card cv-palette--${palette.id}" type="button" role="radio" aria-checked="false" data-palette-id="${palette.id}" tabindex="-1" title="${escapeHtml(palette.name)} — ${escapeHtml(palette.hint)}" aria-label="${escapeHtml(palette.name)} — ${escapeHtml(palette.hint)}">
-        <span class="palette-card__preview" aria-hidden="true">
-          <span class="palette-card__head"></span>
-          <span class="palette-card__bar"></span>
-          <span class="palette-card__line palette-card__line--1"></span>
-          <span class="palette-card__line palette-card__line--2"></span>
-          <span class="palette-card__line palette-card__line--3"></span>
-          <span class="palette-card__chip"></span>
-        </span>
-        <span class="palette-card__name">${escapeHtml(palette.shortName || palette.name)}</span>
-        <span class="palette-card__hint">${escapeHtml(palette.hint)}</span>
-        <span class="palette-card__check" aria-hidden="true">✓</span>
-      </button>`
-  ).join('');
-}
-
-function setPaletteUI() {
-  const activeId = resolvePaletteId(state.cvData.paletteId, state.templateId);
-
-  if (els.paletteGrid) {
-    els.paletteGrid.querySelectorAll('[data-palette-id]').forEach((card) => {
-      const selected = card.dataset.paletteId === activeId;
-      card.classList.toggle('is-selected', selected);
-      card.setAttribute('aria-checked', String(selected));
-      card.tabIndex = selected ? 0 : -1;
-      card.disabled = state.previewBusy;
-    });
-  }
-
-  if (els.btnPaletteDefault) {
-    els.btnPaletteDefault.disabled = state.previewBusy || !state.cvData.paletteId;
-  }
-}
-
-function bindPalettePicker() {
-  if (!els.paletteGrid) return;
-
-  els.paletteGrid.addEventListener('click', (event) => {
-    const card = event.target.closest('[data-palette-id]');
-    if (card) selectPalette(card.dataset.paletteId);
-  });
-  els.paletteGrid.addEventListener('keydown', handlePaletteGridKeys);
-  els.btnPaletteDefault?.addEventListener('click', () => {
-    if (!state.previewBusy) selectPalette('');
-  });
-}
-
-function handlePaletteGridKeys(event) {
-  const keys = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'];
-  if (!keys.includes(event.key) || !els.paletteGrid) return;
-
-  const cards = [...els.paletteGrid.querySelectorAll('[data-palette-id]')];
-  const index = cards.indexOf(document.activeElement);
-  if (index === -1) return;
-
-  event.preventDefault();
-  let next = index;
-  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % cards.length;
-  if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-    next = (index - 1 + cards.length) % cards.length;
-  }
-  if (event.key === 'Home') next = 0;
-  if (event.key === 'End') next = cards.length - 1;
-  cards.forEach((card, cardIndex) => {
-    card.tabIndex = cardIndex === next ? 0 : -1;
-  });
-  cards[next]?.focus();
-}
-
-function setPreviewBusy(isBusy, message = 'Applying colour…') {
-  state.previewBusy = isBusy;
-
-  if (els.previewBusy) {
-    els.previewBusy.hidden = !isBusy;
-    const text = els.previewBusy.querySelector('[data-busy-text]');
-    if (text) text.textContent = message;
-  }
-  if (els.previewBody) els.previewBody.setAttribute('aria-busy', String(isBusy));
-  if (els.btnPay) els.btnPay.disabled = isBusy || state.paying || !state.preview;
-
-  if (els.previewLayouts) {
-    els.previewLayouts.querySelectorAll('[data-template-id]').forEach((tab) => {
-      tab.disabled = isBusy || state.paying;
-    });
-  }
-  if (els.paletteGrid) {
-    els.paletteGrid.querySelectorAll('[data-palette-id]').forEach((card) => {
-      card.disabled = isBusy;
-    });
-  }
-  if (els.btnPaletteDefault) {
-    els.btnPaletteDefault.disabled = isBusy || !state.cvData.paletteId;
-  }
-}
-
-/**
- * Applies a palette to the open preview. The existing canvas stays visible
- * under a small busy overlay while the watermarked raster is rebuilt.
- */
-async function selectPalette(paletteId) {
-  if (!state.preview || state.previewBusy || state.paying) return;
-
-  const previousRaw = state.cvData.paletteId;
-  const previousResolved = resolvePaletteId(previousRaw, state.templateId);
-  const nextResolved = resolvePaletteId(paletteId, state.templateId);
-  const palette = getPalette(nextResolved) || PALETTES[0];
-
-  state.cvData.paletteId = paletteId;
-  setPaletteUI();
-
-  // Choosing the template's existing colour only changes the stored preference.
-  if (nextResolved === previousResolved) {
-    markSaved();
-    return;
-  }
-
-  const request = ++state.previewRequest;
-  setPreviewBusy(true, 'Applying colour…');
-
-  try {
-    const submission = buildSubmission();
-    const template = getTemplate(state.preview.templateId || state.templateId);
-    const html = renderTemplate(template.id, submission);
-    const preview = await renderPreview({
-      html,
-      host: els.renderHost,
-      badgeText: template.name,
-      watermark: !isFreeTemplate(template)
-    });
-    if (request !== state.previewRequest) return;
-
-    state.preview = { ...preview, templateId: template.id, submission };
-    presentPreviewCanvas(preview.canvas, template);
-    updatePreviewWarning(preview);
-    markSaved();
-
-    if (els.paletteStatus) {
-      els.paletteStatus.textContent = `Colour changed to ${palette.name}.`;
-    }
-  } catch (error) {
-    if (request !== state.previewRequest) return;
-    console.warn('[preview palette]', error);
-    state.cvData.paletteId = previousRaw;
-    setPaletteUI();
-    toast('Could not apply that colour. Your previous preview is still here.', 'error', 6000);
-  } finally {
-    if (request === state.previewRequest) setPreviewBusy(false);
-  }
 }
 
 /* ---------------------------------- modals -------------------------------- */
@@ -3592,15 +3510,15 @@ async function callEdgeFunction(name, body) {
 function setPaying(isPaying, busyLabel = '') {
   state.paying = isPaying;
   const template = getTemplate(state.preview?.templateId || state.templateId);
-  els.btnPay.disabled = isPaying || state.previewBusy || !state.preview;
+  els.btnPay.disabled = isPaying || !state.preview;
   els.btnPay.classList.toggle('btn--busy', isPaying);
   els.btnPay.textContent = isPaying
     ? busyLabel || 'Preparing your PDF…'
     : ctaLabel(template);
 
   if (els.previewLayouts) {
-    els.previewLayouts.querySelectorAll('[data-template-id]').forEach((tab) => {
-      tab.disabled = isPaying || state.previewBusy;
+    els.previewLayouts.querySelectorAll('[data-template-id]').forEach((card) => {
+      card.disabled = isPaying;
     });
   }
 }

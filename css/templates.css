@@ -79,6 +79,26 @@
   --cv-side-chip-bar: #f59e0b;
   --cv-bar-bg: #ede9fe;
   --cv-bar-ink: #3730a3;
+  /* Structural tokens for the premium layouts (4–7): dark rails, top banners,
+     crest badges, achievement strips and dividers. Each .cv-palette--* block in
+     css/palettes.css overrides them together with the accents above. */
+  --cv-rail-bg: #0f172a;
+  --cv-rail-ink: #e2e8f0;
+  --cv-rail-soft: #cbd5e1;
+  --cv-rail-accent: #5eead4;
+  --cv-rail-line: rgba(255, 255, 255, 0.14);
+  --cv-rail-chip-bg: rgba(255, 255, 255, 0.08);
+  --cv-rail-chip-ink: #e2e8f0;
+  --cv-banner-bg: #f1f5f9;
+  --cv-banner-ink: #0f172a;
+  --cv-banner-rule: #cbd5e1;
+  --cv-crest-bg: #1e3a8a;
+  --cv-crest-ink: #ffffff;
+  --cv-crest-ring: #d4af37;
+  --cv-strip-bg: #f8fafc;
+  --cv-strip-border: #cbd5e1;
+  --cv-divider: #cbd5e1;
+  --cv-node: #0f766e;
   position: relative;
   width: 210mm;
   min-height: 297mm;
@@ -902,6 +922,841 @@
   display: none;
 }
 
+/* ========================= 4. TECH SPLIT (₹25) ============================ */
+
+.cv-tech {
+  display: flex;
+  align-items: stretch;
+  padding: 8mm;
+}
+
+.ts-rail {
+  flex: 0 0 36%;
+  width: 36%;
+  padding: var(--cv-side-y) var(--cv-side-x);
+  border-radius: 4mm;
+  background: var(--cv-rail-bg);
+  color: var(--cv-rail-ink);
+}
+
+.ts-badge {
+  width: 26mm;
+  height: 26mm;
+  margin: 0 0 var(--cv-photo-gap);
+  overflow: hidden;
+  border: 0.9mm solid var(--cv-rail-accent);
+  border-radius: 50%;
+  background: var(--cv-rail-chip-bg);
+}
+
+.ts-badge img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ts-badge--initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cv-rail-accent);
+  font-size: 1.5em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ts-name {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.65em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
+}
+
+.ts-role {
+  margin: 1.2mm 0 0;
+  color: var(--cv-rail-accent);
+  font-size: 0.74em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.ts-contact {
+  display: block;
+  margin: 3mm 0 0;
+  padding: 1.8mm 2.4mm;
+  border: 0.2mm solid var(--cv-rail-line);
+  border-radius: 2mm;
+  background: var(--cv-rail-chip-bg);
+  color: var(--cv-rail-soft);
+  font-size: 0.72em;
+  line-height: 1.4;
+}
+
+.ts-contact .cv-sep {
+  color: var(--cv-rail-accent);
+}
+
+.ts-rail-h2 {
+  margin: var(--cv-side-h2-gap) 0 var(--cv-side-gap);
+  padding-bottom: 1mm;
+  border-bottom: 0.2mm solid var(--cv-rail-line);
+  color: var(--cv-rail-accent);
+  font-size: 0.74em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ts-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-chips li {
+  padding: var(--cv-chip-pad-y) 1.8mm;
+  border: 0.2mm solid var(--cv-rail-line);
+  border-radius: 999px;
+  background: var(--cv-rail-chip-bg);
+  color: var(--cv-rail-chip-ink);
+  font-size: 0.74em;
+  line-height: 1.3;
+}
+
+.ts-rail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ts-rail-list li {
+  margin-bottom: var(--cv-side-item-gap);
+  color: var(--cv-rail-soft);
+  font-size: 0.76em;
+  line-height: 1.35;
+}
+
+.ts-rail-meta {
+  display: block;
+  margin: var(--cv-side-h2-gap) 0 0;
+  padding-top: 2mm;
+  border-top: 0.2mm solid var(--cv-rail-line);
+  color: var(--cv-rail-soft);
+  font-size: 0.7em;
+  line-height: 1.4;
+}
+
+.ts-rail-meta strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ts-rail-meta .cv-sep {
+  color: var(--cv-rail-accent);
+}
+
+.ts-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2mm 0 0 var(--cv-main-x);
+}
+
+.ts-main > .cv-sec:first-child {
+  margin-top: 0;
+}
+
+.ts-entry {
+  position: relative;
+  margin-bottom: var(--cv-entry-gap);
+  padding-left: 4.5mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ts-entry:last-child {
+  margin-bottom: 0;
+}
+
+.ts-entry__node {
+  position: absolute;
+  top: 1.5mm;
+  left: 0;
+  width: 1.8mm;
+  height: 1.8mm;
+  border-radius: 50%;
+  background: var(--cv-accent-2);
+}
+
+.ts-entry__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+}
+
+.ts-entry__title {
+  color: #0b1220;
+  font-size: 0.98em;
+  font-weight: 700;
+}
+
+.ts-entry__dates {
+  flex: 0 0 auto;
+  color: var(--cv-date);
+  font-size: 0.78em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ts-entry__org {
+  color: var(--cv-accent);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+/* ======================= 5. VANGUARD CREST (₹25) ========================== */
+
+.cv-vanguard {
+  padding-top: 10mm;
+}
+
+.vc-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6mm;
+  padding-bottom: var(--cv-card-pad);
+  border-bottom: 0.3mm solid var(--cv-divider);
+}
+
+.vc-crest {
+  position: relative;
+  flex: 0 0 auto;
+  width: 30mm;
+  padding-bottom: 7.5mm;
+}
+
+.vc-crest__plate {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30mm;
+  height: 30mm;
+  border: 0.8mm solid var(--cv-crest-ring);
+  border-bottom: 0;
+  border-radius: 3mm 3mm 0 0;
+  background: var(--cv-crest-bg);
+}
+
+/* CSS triangle tail: completes the shield silhouette without clip-path. */
+.vc-crest__point {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-left: 15mm solid transparent;
+  border-right: 15mm solid transparent;
+  border-top: 8mm solid var(--cv-crest-bg);
+}
+
+.vc-avatar {
+  width: 20mm;
+  height: 20mm;
+  overflow: hidden;
+  border: 0.6mm solid var(--cv-crest-ring);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.vc-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vc-avatar--initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cv-crest-ink);
+  font-size: 1.15em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.vc-id {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vc-name {
+  margin: 0;
+  color: var(--cv-head-ink);
+  font-size: 1.95em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.vc-role {
+  margin: 1.2mm 0 0;
+  color: var(--cv-head-accent);
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.vc-profile {
+  margin: 2mm 0 0;
+  color: #1f2937;
+  font-size: 0.84em;
+  line-height: 1.42;
+}
+
+.vc-contact-block {
+  margin-top: 2.2mm;
+  padding-top: 2mm;
+  border-top: 0.3mm solid var(--cv-head-border);
+}
+
+.vc-contact {
+  display: block;
+  margin: 0;
+  color: var(--cv-head-soft);
+  font-size: 0.76em;
+  line-height: 1.42;
+}
+
+.vc-contact + .vc-contact {
+  margin-top: 0.6mm;
+}
+
+.vc-contact .cv-sep {
+  color: var(--cv-head-sep);
+}
+
+.vc-contact--links {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+
+.vc-meta {
+  display: block;
+  margin: 0.8mm 0 0;
+  color: var(--cv-head-soft);
+  font-size: 0.72em;
+  line-height: 1.42;
+}
+
+.vc-meta strong {
+  color: var(--cv-head-strong);
+  font-weight: 600;
+}
+
+.vc-meta .cv-sep {
+  color: var(--cv-head-sep);
+}
+
+.vc-timeline {
+  margin-top: var(--cv-sec-gap);
+  padding-left: 5mm;
+  border-left: 0.3mm solid var(--cv-divider);
+}
+
+.vc-timeline > .cv-sec:first-child {
+  margin-top: 0;
+}
+
+/* Gold rule headings keep the crest language through the timeline. */
+.cv-vanguard .cv-h2 {
+  padding: 0 0 var(--cv-h2-pad);
+  border: 0;
+  border-bottom: 0.3mm solid var(--cv-head-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cv-head-accent);
+  font-size: 0.78em;
+  letter-spacing: 0.2em;
+}
+
+.vc-entry {
+  position: relative;
+  margin-bottom: var(--cv-entry-gap);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.vc-entry:last-child {
+  margin-bottom: 0;
+}
+
+.vc-entry__node {
+  position: absolute;
+  top: 1.4mm;
+  left: -6.1mm;
+  width: 2.2mm;
+  height: 2.2mm;
+  border-radius: 50%;
+  background: var(--cv-node);
+}
+
+.vc-entry__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+}
+
+.vc-entry__title {
+  color: #0b1220;
+  font-size: 0.98em;
+  font-weight: 700;
+}
+
+.vc-entry__dates {
+  flex: 0 0 auto;
+  color: var(--cv-date);
+  font-size: 0.78em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vc-entry__org {
+  color: var(--cv-accent);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+/* ====================== 6. EXECUTIVE NAVY (₹25) =========================== */
+
+.cv-navy {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.en-banner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8mm;
+  padding: var(--cv-pad-y) var(--cv-pad-x) calc(var(--cv-pad-y) / 2);
+  border-bottom: 0.8mm solid var(--cv-banner-rule);
+  background: var(--cv-banner-bg);
+  color: var(--cv-banner-ink);
+}
+
+.en-banner__id {
+  min-width: 0;
+}
+
+.en-name {
+  margin: 0;
+  color: var(--cv-banner-ink);
+  font-size: 1.95em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.en-role {
+  margin: 1.2mm 0 0;
+  color: var(--cv-accent);
+  font-size: 0.82em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.en-banner__contact {
+  flex: 0 0 auto;
+  max-width: 46%;
+  text-align: right;
+}
+
+.en-contact {
+  display: block;
+  margin: 0;
+  color: var(--cv-head-soft);
+  font-size: 0.76em;
+  line-height: 1.42;
+}
+
+.en-contact--links {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+
+.en-contact .cv-sep {
+  color: var(--cv-head-sep);
+}
+
+/* The rail stretches to the bottom of the sheet on short CVs. */
+.en-body {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+}
+
+.en-rail {
+  flex: 0 0 34%;
+  width: 34%;
+  padding: var(--cv-side-y) var(--cv-side-x);
+  background: var(--cv-rail-bg);
+  color: var(--cv-rail-ink);
+}
+
+.en-avatar {
+  width: 30mm;
+  height: 30mm;
+  margin: 0 0 var(--cv-photo-gap);
+  overflow: hidden;
+  border: 0.9mm solid var(--cv-rail-accent);
+  border-radius: 3mm;
+  background: var(--cv-rail-chip-bg);
+}
+
+.en-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.en-avatar--initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cv-rail-accent);
+  font-size: 1.6em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.en-rail-h2 {
+  margin: var(--cv-side-h2-gap) 0 var(--cv-side-gap);
+  padding-bottom: 1mm;
+  border-bottom: 0.2mm solid var(--cv-rail-line);
+  color: var(--cv-rail-accent);
+  font-size: 0.74em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.en-rail-h2:first-child {
+  margin-top: 0;
+}
+
+.en-rail-contact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cv-side-item-gap);
+}
+
+.en-rail-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.en-rail-label {
+  color: var(--cv-rail-accent);
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.en-rail-value {
+  color: var(--cv-rail-soft);
+  font-size: 0.76em;
+  line-height: 1.38;
+  overflow-wrap: break-word;
+}
+
+.en-rail-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.en-rail-list li {
+  margin-bottom: var(--cv-side-item-gap);
+  padding: var(--cv-chip-pad-y) 1.8mm;
+  border: 0.2mm solid var(--cv-rail-line);
+  border-radius: 1mm;
+  background: var(--cv-rail-chip-bg);
+  color: var(--cv-rail-chip-ink);
+  font-size: 0.74em;
+  line-height: 1.32;
+}
+
+.en-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--cv-pad-y) var(--cv-main-x);
+}
+
+.en-main > .cv-sec:first-child {
+  margin-top: 0;
+}
+
+.en-entry {
+  position: relative;
+  margin-bottom: var(--cv-job-gap);
+  padding-left: 3.4mm;
+  border-left: 0.8mm solid var(--cv-accent);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.en-entry:last-child {
+  margin-bottom: 0;
+}
+
+.en-entry__node {
+  position: absolute;
+  top: 1.5mm;
+  left: -2.1mm;
+  width: 1.6mm;
+  height: 1.6mm;
+  border: 0.4mm solid #ffffff;
+  border-radius: 50%;
+  background: var(--cv-node);
+}
+
+.en-entry__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+}
+
+.en-entry__title {
+  color: #0b1220;
+  font-size: 0.98em;
+  font-weight: 700;
+}
+
+.en-entry__dates {
+  flex: 0 0 auto;
+  color: var(--cv-date);
+  font-size: 0.78em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.en-entry__org {
+  color: var(--cv-accent);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
+/* ==================== 7. CENTERED EXECUTIVE (₹25) ========================= */
+
+.cv-centered {
+  padding-top: 10mm;
+}
+
+.ce-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ce-avatar {
+  width: 28mm;
+  height: 28mm;
+  overflow: hidden;
+  border: 0.9mm solid var(--cv-photo-ring);
+  border-radius: 50%;
+  background: var(--cv-photo-bg);
+  box-shadow: 0 0 0 1.2mm #ffffff;
+}
+
+.ce-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ce-avatar--initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cv-accent);
+  font-size: 1.6em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ce-name {
+  margin: 3mm 0 0;
+  color: var(--cv-head-ink);
+  font-size: 2.05em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.ce-role {
+  margin: 1.4mm 0 0;
+  color: var(--cv-head-accent);
+  font-size: 0.82em;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.ce-contact {
+  display: block;
+  margin: 2.4mm 0 0;
+  color: var(--cv-head-soft);
+  font-size: 0.8em;
+  line-height: 1.45;
+}
+
+.ce-contact .cv-sep {
+  color: var(--cv-head-sep);
+}
+
+.ce-meta {
+  display: block;
+  margin: 1.2mm 0 0;
+  color: var(--cv-head-soft);
+  font-size: 0.76em;
+  line-height: 1.42;
+}
+
+.ce-meta strong {
+  color: var(--cv-head-strong);
+  font-weight: 600;
+}
+
+.ce-meta .cv-sep {
+  color: var(--cv-head-sep);
+}
+
+.ce-rule {
+  display: block;
+  width: 32mm;
+  height: 1mm;
+  margin: 4mm auto 0;
+  border-radius: 999px;
+  background: var(--cv-accent);
+}
+
+/* Three-column key-achievements strip, built as a table for html2canvas. */
+.ce-strip {
+  width: 100%;
+  margin: var(--cv-sec-gap) 0 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background: var(--cv-strip-bg);
+}
+
+.ce-strip td {
+  width: 33.333%;
+  padding: var(--cv-comp-pad-y) 3mm;
+  border: 0.2mm solid var(--cv-strip-border);
+  border-left: 0;
+  vertical-align: top;
+}
+
+.ce-strip td:first-child {
+  border-left: 0.2mm solid var(--cv-strip-border);
+}
+
+.ce-strip__index {
+  display: block;
+  color: var(--cv-accent-2);
+  font-size: 0.7em;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.ce-strip__text {
+  display: block;
+  margin-top: 0.8mm;
+  color: #1f2937;
+  font-size: 0.78em;
+  line-height: 1.38;
+}
+
+/* Full-width dividers replace the boxed headings used by the other layouts. */
+.cv-centered .cv-h2 {
+  padding: 0 0 var(--cv-h2-pad);
+  border: 0;
+  border-bottom: 0.4mm solid var(--cv-divider);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cv-head-accent);
+  font-size: 0.86em;
+  letter-spacing: 0.2em;
+}
+
+.ce-entry {
+  position: relative;
+  margin-bottom: var(--cv-entry-gap);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ce-entry:last-child {
+  margin-bottom: 0;
+}
+
+.ce-entry__node {
+  display: none;
+}
+
+.ce-entry__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+}
+
+.ce-entry__title {
+  color: #0b1220;
+  font-size: 0.98em;
+  font-weight: 700;
+}
+
+.ce-entry__dates {
+  flex: 0 0 auto;
+  color: var(--cv-date);
+  font-size: 0.78em;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ce-entry__org {
+  color: var(--cv-accent);
+  font-size: 0.86em;
+  font-weight: 600;
+}
+
 /* ---------------------------------- print --------------------------------- */
 /* Ctrl+P prints whatever A4 page is mounted in .render-host (CVDesk mounts
    the paid CV there after payment). The paid PDF path uses html2canvas + jsPDF. */
@@ -950,13 +1805,20 @@
 
   .cv-entry,
   .ex-job,
+  .ts-entry,
+  .vc-entry,
+  .en-entry,
+  .ce-entry,
+  .ce-strip,
   .cv-decl {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
   .cv-h2,
-  .ex-bar {
+  .ex-bar,
+  .ts-rail-h2,
+  .en-rail-h2 {
     break-after: avoid;
     page-break-after: avoid;
   }

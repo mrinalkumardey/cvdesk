@@ -12,9 +12,19 @@ export const RAZORPAY_API = 'https://api.razorpay.com/v1';
  * Server-side prices in paise (₹1 = 100 paise). The browser can never decide how
  * much to charge: `create-order` and `verify-payment` both read this map, and any
  * layout without an entry here is treated as free and rejected.
+ *
+ * Must stay in sync with `price` in js/templates.js:
+ *   Free            — fresher_clean (no entry, rejected)
+ *   ₹15             — modern_grid
+ *   ₹25             — executive_corp + the four premium layouts
  */
 export const TEMPLATE_PRICES_PAISE: Record<string, number> = {
-  executive_corp: 2500 // ₹25 launch offer
+  modern_grid: 1500, // ₹15
+  executive_corp: 2500, // ₹25
+  tech_split: 2500, // ₹25
+  vanguard_crest: 2500, // ₹25
+  executive_navy: 2500, // ₹25
+  centered_exec: 2500 // ₹25
 };
 
 export const corsHeaders: Record<string, string> = {

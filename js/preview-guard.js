@@ -2,8 +2,9 @@
  * CVDesk — preview guard.
  *
  * Rasterises the off-screen A4 template into an HTML5 canvas and bakes tiled
- * diagonal watermarks into the pixels, so the preview cannot be cleaned up by
- * deleting a DOM node in DevTools.
+ * diagonal watermarks into the pixels, so a paid preview cannot be cleaned up by
+ * deleting a DOM node in DevTools. Free layouts (Fresher Clean) skip the
+ * watermark and render clean.
  *
  * Honest limitation: this is a deterrent, not DRM. The renderer is public JS,
  * so a determined user could re-render their own data. Real protection needs
@@ -185,17 +186,31 @@ async function preparePage(html, host) {
 
 /**
  * Renders a raster preview.
- * @param {{ html: string, host: HTMLElement, badgeText?: string, watermark?: boolean }} options
- *   `watermark` defaults to true. Free layouts pass false so their preview and
- *   download are clean; only paid layouts bake in the anti-copy watermark.
+ * @param {{ html: string, host: HTMLElement, badgeText?: string, watermark?: boolean,
+ *           rasterWidth?: number, watermarkOpacity?: number }} options
+ *   `watermark` defaults to true. The comparison grid passes true for the paid
+ *   layouts (₹15 / ₹25) and false for the free Fresher Clean card, which renders
+ *   clean. The clean full-resolution PDF never goes through this function.
+ *   `rasterWidth` (CSS px) downsamples the sheet for thumbnails — 0 keeps the
+ *   full preview resolution.
  * @returns {Promise<{ canvas: HTMLCanvasElement, fits: boolean, overflowPx: number, density: number, fill: number, contentPx: number }>}
  */
-export async function renderPreview({ html, host, badgeText = '', watermark = true }) {
+export async function renderPreview({
+  html,
+  host,
+  badgeText = '',
+  watermark = true,
+  rasterWidth = 0,
+  watermarkOpacity
+}) {
   const html2canvas = await loadHtml2Canvas();
   const { page, fit } = await preparePage(html, host);
 
-  // ~1280px wide raster keeps small print legible without a huge canvas.
-  const scale = Math.min(2, Math.max(1.4, 1280 / A4_WIDTH_PX));
+  // ~1280px wide raster keeps small print legible without a huge canvas; the
+  // comparison grid asks for 420–520px thumbnails instead.
+  const scale = rasterWidth
+    ? Math.min(2, Math.max(0.3, rasterWidth / A4_WIDTH_PX))
+    : Math.min(2, Math.max(1.4, 1280 / A4_WIDTH_PX));
 
   let canvas;
   try {
@@ -215,7 +230,7 @@ export async function renderPreview({ html, host, badgeText = '', watermark = tr
     host.innerHTML = '';
   }
 
-  if (watermark) applyWatermark(canvas, { badgeText });
+  if (watermark) applyWatermark(canvas, { badgeText, opacity: watermarkOpacity });
   return { canvas, ...fit };
 }
 
@@ -223,7 +238,7 @@ export async function renderPreview({ html, host, badgeText = '', watermark = tr
  * Draws the diagonal tiled watermark + footer strip straight into the pixels.
  * Runs after rasterisation, so it cannot be removed with CSS or DevTools.
  */
-export function applyWatermark(canvas, { badgeText = '' } = {}) {
+export function applyWatermark(canvas, { badgeText = '', opacity } = {}) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
@@ -233,6 +248,7 @@ export function applyWatermark(canvas, { badgeText = '' } = {}) {
 
   const { width: W, height: H } = canvas;
   const options = CONFIG.watermark;
+  const inkOpacity = Number.isFinite(opacity) ? Number(opacity) : options.opacity;
   const size = Math.max(18, Math.round(W * 0.032));
   const stepX = Math.max(120, Math.round(W * options.stepRatio));
   const reach = Math.ceil(Math.hypot(W, H) / 2) + stepX;
@@ -249,7 +265,7 @@ export function applyWatermark(canvas, { badgeText = '' } = {}) {
   ctx.rotate(radians);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = `rgba(15, 23, 42, ${options.opacity})`;
+  ctx.fillStyle = `rgba(15, 23, 42, ${inkOpacity})`;
 
   for (let x = -reach; x <= reach; x += stepX) {
     for (let y = -reach; y <= reach; y += stepY) {

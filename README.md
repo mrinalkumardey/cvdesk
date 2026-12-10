@@ -5,15 +5,19 @@ app that turns a short form into a print-ready, ATS-friendly A4 CV. Vanilla HTML
 + CSS3 + ES modules; no framework, no bundler, no `node_modules`. Deploy by
 dragging the folder onto Netlify or Vercel.
 
-| Template | Price | Notes | Default palette & ideal for |
+| Template | Tier | Preview | Signature palette & ideal for |
 | --- | --- | --- | --- |
-| **Fresher Clean** (`fresher_clean`) | **Free** | No card, no watermark | **Violet Sunrise** — students & freshers, single column, photo, education table, academic projects |
-| **Structured Pro** (`modern_grid`) | **Free** | No card, no watermark | **Emerald Oasis** — all-rounders, 32% deep-teal sidebar + 68% main column |
-| **Executive Experience** (`executive_corp`) | **₹25** (regular ₹99) | Only paid layout; watermarked preview | **Midnight Gold** — experienced, navy header, competency grid, chronological roles |
+| **Fresher Clean** (`fresher_clean`) | **Free** | Clean thumbnail, clean PDF | **Violet Sunrise** — students & freshers, single column, photo, education table, academic projects |
+| **Structured Pro** (`modern_grid`) | **₹15** | Watermarked thumbnail | **Emerald Oasis** — all-rounders, 32% tinted sidebar + 68% main column |
+| **Executive Experience** (`executive_corp`) | **₹25** | Watermarked thumbnail | **Midnight Gold** — experienced, bold header bar, competency grid, chronological roles |
+| **Tech Split** (`tech_split`) | **₹25** | Watermarked thumbnail | **Graphite Teal** — rounded dark rail, photo/initials badge, compact contact strip |
+| **Vanguard Crest** (`vanguard_crest`) | **₹25** | Watermarked thumbnail | **Heritage Navy** — top-left shield crest, right profile/contact block, single-column timeline |
+| **Executive Navy** (`executive_navy`) | **₹25** | Watermarked thumbnail | **Deep Navy Slate** — full-height deep navy rail under a light slate top banner |
+| **Centered Executive** (`centered_exec`) | **₹25** | Watermarked thumbnail | **Platinum Cobalt** — centered avatar/header, three-column achievements strip, full-width dividers |
 
-Every template can use any of the five palettes; the table lists each layout's
-default. The smart layout switcher and palette picker both live in the preview
-modal.
+Each layout always renders in its own signature palette; there is no colour
+picker. The seven templates are compared side by side in the preview modal and
+prices are enforced server-side (see `TEMPLATE_PRICES_PAISE`).
 
 ## Features
 
@@ -29,26 +33,38 @@ modal.
   and **Executive Experience** for two roles or a role with achievements /
   certifications. The recommendation is explained in plain language and can be
   overridden freely.
-- **Live layout switcher in the preview**: three compact tabs show the template
-  name, a **Free** tag on the two free layouts or the launch-offer price and
-  struck regular price on Executive, plus a subtle **Best fit** badge on the smart
-  pick. Tapping a tab updates the draft, re-renders the canvas, refreshes the
-  overflow warning and updates the download CTA. Keyboard and ARIA support are
-  built in.
-- **Free + paid layouts:** **Fresher Clean** and **Structured Pro** download free
-  with no card and no watermark. **Executive Experience** is the only paid layout
-  at a one-time **₹25** (regular ₹99), taxes included.
-- **Five print-friendly palettes** printed straight into the CV: Violet Sunrise
-  (indigo/coral), Emerald Oasis (emerald/amber), Midnight Gold (navy/gold),
-  Rose Quartz (rose/copper) and Sandstone (terracotta/olive).
-  Light tinted header panels, coloured rules, chips, zebra tables and
+- **Seven-template comparison grid**: one tap on *Preview & Choose Layout* opens
+  a grid of all seven layouts, each rendered with the user's **own form data** as
+  a low-resolution thumbnail (420 px on phones, 520 px on desktop). Paid layouts
+  (₹15 / ₹25) carry a baked-in watermark; **Fresher Clean previews completely
+  clean**. The grid is **two columns on mobile**, three on tablets and four on
+  wide screens, so every card stays readable without a second inspect modal. Price
+  pills are colour-coded per tier (green **Free**, amber **₹15**, cobalt **₹25**)
+  with the smart **Best fit** badge beside them. The selected layout renders
+  first; the rest fill in progressively and are cached by a hash of the submitted
+  data.
+- **Single-tap selection with a tier-aware CTA**: tapping a card highlights it,
+  stores the choice in the draft and updates the footer button to **Download
+  PDF** (Free), **Pay ₹15 & Download PDF** (Structured Pro) or **Pay ₹25 &
+  Download PDF** (premium). `← Back to edit` returns straight to the form — there
+  is no intermediate preview step.
+- **Free + paid layouts:** **Fresher Clean** downloads free with no card.
+  **Structured Pro** is a one-time **₹15**; **Executive Experience**, **Tech
+  Split**, **Vanguard Crest**, **Executive Navy** and **Centered Executive** are
+  **₹25** each, taxes included. Full-resolution PDFs are always clean; only the
+  paid comparison thumbnails (₹15 / ₹25) carry the watermark, while Fresher Clean
+  previews clean.
+- **Nine print-friendly palettes** in total, each applied as a layout's fixed
+  signature theme: Violet Sunrise (indigo/coral), Emerald Oasis (emerald/amber),
+  Midnight Gold (navy/gold), Rose Quartz (rose/copper), Sandstone
+  (terracotta/olive), Graphite Teal, Heritage Navy, Deep Navy Slate and Platinum
+  Cobalt. Light tinted panels, coloured rules, chips, zebra tables and
   declaration cards carry the theme; saturated ink is reserved for text and thin
   rules, so the PDF stays crisp without heavy ink coverage.
-- **Preview colour picker**: all five palette cards sit directly in the preview
-  footer — between **Back to edit** and the download/pay button on desktop, and in
-  a compact row above the buttons on phones. Selecting a card rebuilds the
-  preview in place and stores the choice in the draft, paid record and PDF. The ↺
-  button resets to the layout's signature palette.
+- **No colour picker**: the preview grid never asks the user to choose a colour.
+  Every layout keeps its best-matched palette everywhere — preview, paid record
+  and PDF — and legacy drafts that stored a `paletteId` are rendered in the
+  layout's signature palette.
 - **Back / Continue on every screen.** Continue validates only the current
   screen; the final Preview validates everything, paints an inline summary and
   jumps to the first screen that needs attention. Errors are scoped, so a new
@@ -83,25 +99,26 @@ modal.
 - **Skills & languages**: nine ready-made skill chips plus free text (capped at
   12), the Indian language combobox with per-language proficiency, certificates
   and a collapsible declaration (on by default, editable).
-- On-demand preview: the template is rendered off-screen and rasterised to a
-  canvas. The **paid Executive preview is watermarked in the pixels** (four
-  diagonal watermark lines, a footer strip and a template badge); the two free
-  layouts render clean. The whole A4 sheet is scaled to fit the preview box in
-  both directions — no clipped edges, no scrollbars. A shared fit guard keeps the
-  CV on one page: short content gets a gentle comfort pass, long content is
-  tightened through three density steps, and the PDF export uses the same class.
-- **Free downloads skip payment.** Fresher Clean and Structured Pro generate the
-  clean PDF instantly and keep your draft in the builder so you can edit and
-  download again at no cost. **Executive Experience** runs through the Razorpay
-  flow (simulated until the keys are added), producing a one-page A4 PDF, a
-  Reference ID, WhatsApp sharing and a read-only locked receipt view.
+- On-demand preview: the selected template is rendered off-screen and rasterised
+  to a canvas. The **comparison grid renders all seven layouts with the user's own
+  data as low-resolution thumbnails (420–520 px wide)**; paid layouts get a
+  diagonal watermark, a footer strip and a template badge baked into the pixels so
+  the previews cannot be cleaned up in DevTools, while the free **Fresher Clean**
+  card renders clean. The full-resolution PDF export never goes through the
+  watermark path and is always clean. A shared fit guard keeps the CV on one page:
+  short content gets a gentle comfort pass, long content is tightened through three
+  density steps, and the PDF export uses the same class.
+- **Free downloads skip payment.** Fresher Clean generates the clean PDF instantly
+  and keeps your draft in the builder so you can edit and download again at no
+  cost. **Structured Pro (₹15)** and the five **₹25** layouts run through the
+  Razorpay flow (simulated until the keys are added), producing a one-page A4 PDF,
+  a Reference ID, WhatsApp sharing and a read-only locked receipt view.
 - Drafts auto-save to `localStorage`; reloading resumes at the first incomplete
-  screen. Paid Executive records can be recovered later.
+  screen. Paid records can be recovered later.
 - Step 1 opens with a compact, professional trust pitch: ATS-friendly layouts,
-  five guided auto-saved steps, WhatsApp-shareable PDFs, **unlimited free
-  downloads** and trust chips (Easy Download, no card for free CVs with PDF, free
-  preview, secure checkout). It stays readable at 360px and never scrolls
-  sideways.
+  five guided auto-saved steps, WhatsApp-shareable PDFs, **one free layout** and
+  trust chips (Easy Download, no card for the free CV, free preview, secure
+  checkout). It stays readable at 360px and never scrolls sideways.
 - A site footer links **Contact**, **Privacy**, **Terms** and the refund policy,
   shows the support email, phone, hours and registered address, and sits clear of
   the fixed wizard bar. The brand mark is the real `logo.png` icon at 36px.
@@ -115,17 +132,18 @@ modal.
 - **Brand:** CVDesk, a product of Pixara Solutions.
 - **Support:** hello@cvdesk.in · +91 88110 08135 (9:00 AM – 4:00 PM) ·
   Lakhimpur, Assam, 787001.
-- **Pricing:** **Fresher Clean** and **Structured Pro** are **free** (no card, no
-  watermark). **Executive Experience** is the only paid layout: one-time launch
-  offer **₹25** (regular ₹99), **inclusive of applicable taxes** — the price shown
-  on the button is the amount charged at checkout.
-- **Digital delivery:** the free layouts download the clean A4 PDF immediately. The
-  Executive preview is watermarked until a verified payment, after which the clean
-  A4 PDF downloads. Nothing is shipped.
-- **Refund rule (paid Executive only):** no refund after successful CV generation.
+- **Pricing:** **Fresher Clean** is **free** (no card, watermarked preview only).
+  **Structured Pro** is **₹15** and **Executive Experience**, **Tech Split**,
+  **Vanguard Crest**, **Executive Navy** and **Centered Executive** are **₹25**
+  each, **inclusive of applicable taxes** — the price shown on the button is the
+  amount charged at checkout, and the server price map is the source of truth.
+- **Digital delivery:** Fresher Clean downloads the clean A4 PDF immediately. The
+  paid layouts download the clean A4 PDF after a verified payment. Nothing is
+  shipped.
+- **Refund rule (paid layouts only):** no refund after successful CV generation.
   For a technical error, request a refund by email within 24 hours with payment
-  proof and relevant case proof — see `terms.html#refund-cancellation`. Free
-  layouts involve no payment.
+  proof and relevant case proof — see `terms.html#refund-cancellation`. Fresher
+  Clean involves no payment.
 
 `contact.html`, `privacy.html` and `terms.html` are plain HTML with no app
 JavaScript, so they render even with scripts disabled, and they share the same
@@ -138,16 +156,16 @@ index.html            single-page wizard + modals + repeatable blueprints
 contact.html          support channels, payment/refund help, business details
 privacy.html          drafts, paid records, payments, retention, deletion
 terms.html            terms, tax-inclusive pricing, digital delivery, refund policy
-css/style.css         app chrome, step-1 pitch, preview layout/colour pickers, footer, policy pages
-css/templates.css     A4 sheet, template layout + palette tokens, @media print
-css/palettes.css      five print-friendly CV palettes (.cv-palette--*)
-js/config.js          DEMO_MODE, site URL, Supabase/Razorpay keys, CDN URLs, limits
-js/palettes.js        palette registry, defaults and resolved palette classes
-js/templates.js       template registry + palette-aware HTML renderers
+css/style.css         app chrome, preview comparison grid, footer, policy pages
+css/templates.css     A4 sheet, seven template layouts + palette tokens, @media print
+css/palettes.css      nine print-friendly CV palettes (.cv-palette--*)
+js/config.js          demo mode, site URL, Supabase/Razorpay keys, CDN URLs, limits
+js/palettes.js        palette registry, per-layout signature palette defaults
+js/templates.js       template registry (7 layouts) + palette-aware HTML renderers
 js/cropper.js         in-place 300×300 JPEG cropper/compressor
-js/preview-guard.js   html2canvas loader, watermarked raster preview, 1-page fit/fill guard
+js/preview-guard.js   html2canvas loader, thumbnail raster (paid layouts watermarked), 1-page fit/fill guard
 js/storage.js         draft/records persistence (localStorage ⇄ Supabase)
-js/app.js             wizard controller, validation, payments, palette picker, PDF export
+js/app.js             wizard controller, validation, comparison grid, payments, PDF export
 supabase/functions/create-order/index.ts    Razorpay order creation (server-side price)
 supabase/functions/verify-payment/index.ts  Razorpay signature + payment/amount check
 supabase/functions/_shared/payments.ts      shared price map, HMAC, CORS + auth helpers
@@ -230,13 +248,13 @@ A4 size) also live in this file.
 
 ## Download & payment flow
 
-**Free layouts (Fresher Clean, Structured Pro)** — `handlePay()` detects a free
-template via `isFreeTemplate()` and calls `handleFreeDownload()`: there is no
-gateway call, no stored record and no watermark. The clean PDF downloads
-immediately and the draft stays in the builder, so the user can edit and download
-again at no cost.
+**Free layout (Fresher Clean)** — `handlePay()` detects a free template via
+`isFreeTemplate()` and calls `handleFreeDownload()`: there is no gateway call, no
+stored record and no watermark. The clean PDF downloads immediately and the draft
+stays in the builder, so the user can edit and download again at no cost.
 
-**Paid layout (Executive Experience)**
+**Paid layouts (Structured Pro ₹15 · Executive Experience, Tech Split, Vanguard
+Crest, Executive Navy, Centered Executive ₹25)**
 
 1. `initiatePayment(cvData, templateId)` in `js/app.js`.
 2. **Demo mode** resolves `{ ok, paymentId: 'DEMO-YYYYMMDD-XXXXX', referenceId, amount }`.
@@ -261,7 +279,7 @@ again at no cost.
 
 | File | Purpose |
 | --- | --- |
-| `create-order/index.ts` | Creates a Razorpay order with the **server-side** price (`TEMPLATE_PRICES_PAISE`, Executive ₹25 = 2500 paise); rejects free layouts and amount tampering. |
+| `create-order/index.ts` | Creates a Razorpay order with the **server-side** price (`TEMPLATE_PRICES_PAISE`: Structured Pro ₹15 = 1500 paise, the five premium layouts ₹25 = 2500 paise); rejects free layouts and amount tampering. |
 | `verify-payment/index.ts` | Recomputes the HMAC-SHA256 signature, fetches the payment + order from Razorpay, captures an `authorized` payment (requires `captured`), checks the amount, then returns `{ verified: true, reference_id, amount }`. |
 | `_shared/payments.ts` | CORS/JSON helpers, price map, HMAC + constant-time compare, Razorpay Basic-auth helper. |
 
@@ -393,9 +411,9 @@ Notes:
 ```js
 {
   schemaVersion: 2,
-  templateId: 'fresher_clean' | 'modern_grid' | 'executive_corp',
-  paletteId: 'violet' | 'emerald' | 'midnight' | 'rose' | 'sandstone' | '',
-                                                // '' = the template's default palette
+  templateId: 'fresher_clean' | 'modern_grid' | 'executive_corp' | 'tech_split'
+            | 'vanguard_crest' | 'executive_navy' | 'centered_exec',
+  paletteId: '',                                // always blank: layouts use their signature palette
   personal: {
     fullName,
     targetRole, phone, email,              // targetRole optional everywhere; links blanked on Fresher Clean
@@ -430,12 +448,13 @@ load (newest set first), so nothing is lost across the renames.
 
 ## Security notes — read before going live
 
-- **Watermarking is a deterrent, not DRM.** The paid Executive preview is a flat
-  canvas with the watermark baked into the pixels, so it cannot be removed with
-  CSS/DevTools, but the renderer is public JS and the draft lives in the user's own
-  `localStorage`. A determined user can re-render their own data. Real enforcement
-  = generate and serve the PDF server-side (Supabase Edge Function) only after a
-  verified payment webhook. Free layouts are intentionally unwatermarked.
+- **Watermarking is a deterrent, not DRM.** Every paid comparison thumbnail is a
+  flat canvas with the watermark baked into the pixels, so it cannot be removed
+  with CSS/DevTools, but the renderer is public JS and the draft lives in the
+  user's own `localStorage`. A determined user can re-render their own data. Real
+  enforcement = generate and serve the PDF server-side (Supabase Edge Function)
+  only after a verified payment webhook. The free Fresher Clean preview and every
+  full-resolution PDF download are intentionally unwatermarked.
 - All user text is HTML-escaped in `js/templates.js`; photos must be well-formed
   `data:image/(jpeg|png|webp);base64,…` URLs, otherwise they are dropped.
 - Only the Supabase **publishable** key (`sb_publishable_…`) and the public
@@ -483,39 +502,44 @@ load (newest set first), so nothing is lost across the renames.
 11. Reload → the draft restores and the wizard resumes at the first incomplete
     screen (or the last screen when everything is complete).
 12. Empty required data → Preview shows the inline summary, opens the first bad
-    screen and focuses the field. Fix everything → the preview fits the A4 sheet
-    in both axes, with fill/density classes that the PDF reuses. The Executive
-    preview is watermarked; Fresher Clean and Structured Pro previews are clean.
+    screen and focuses the field. Fix everything → the comparison grid fills with
+    all seven thumbnails rendered from that data (never blank or sample layouts),
+    each balanced to one A4 page with the fill/density classes the PDF reuses. The
+    six paid cards are watermarked; **Fresher Clean is clean** (no diagonal tiles,
+    no footer strip, no badge).
 13. Smart default cases: fresher / zero roles → Fresher Clean; one clean role →
     Structured Pro; two roles or one role with achievements/certifications →
     Executive Experience. The **Best fit** badge and rationale line match.
-14. Preview → three layout tabs show the name, a green **Free** tag for the first
-    two and the launch price + struck regular price for Executive, and update the
-    canvas, overflow warning and CTA on tap. Keyboard arrows move focus;
-    Space/Enter selects. The five palette cards sit directly in the footer between
-    **Back to edit** and the CTA. Choose **Rose Quartz** → the CV recolours in
-    place, the selected card updates, the draft stores `paletteId` and the PDF uses
-    the same palette. Reload → the palette is restored. The ↺ button returns to the
-    layout's signature palette.
-15. Free layouts → the CTA reads **Download PDF — Free**; tapping it downloads
+14. Preview → **two columns at 360 px**, three at 700 px and four at 1200 px. Every
+    card shows its thumbnail, name, a colour-coded price pill (green **Free**,
+    amber **₹15**, cobalt **₹25**) with the **Best fit** badge beside it, and a
+    one-line layout note (`Simple | Best for Fresher`, `Focused Skills | 2-3 Years
+    Experience`, …). The selected layout renders first and the status line counts
+    up to “All seven previews are ready”. Keyboard arrows move focus, Space/Enter
+    selects.
+15. Tap each card in turn → the card highlights, the draft stores the choice, the
+    offer line changes, and the CTA becomes **Download PDF** (Fresher Clean),
+    **Pay ₹15 & Download PDF** (Structured Pro) or **Pay ₹25 & Download PDF**
+    (Executive Experience / Tech Split / Vanguard Crest / Executive Navy /
+    Centered Executive). Nothing else re-renders and no second modal opens.
+16. Free layout → the CTA reads **Download PDF**; tapping it downloads
     `Firstname_Lastname_CV.pdf` immediately with no payment prompt, keeps the draft
     in the builder and shows a success toast. Edit a field and download again — it
     still costs nothing and produces a clean one-page PDF.
-16. Executive (demo) → the CTA reads **Pay ₹25 & Download PDF**; paying charges the
-    launch offer (₹25, not ₹99), downloads the PDF with exactly one A4 page, and the
-    locked receipt’s Download again, WhatsApp and Copy reference ID work. “Start a
-    new CV” opens the same reset dialog.
-17. Find my CV → Payment ID + checkout mobile restores a paid Executive CV; a
-    `?token=…` link unlocks automatically. Free CVs are not stored.
-18. Check 320, 360, 390, 414, 768, 1024 and 1440 px: no horizontal scroll, the
+17. ₹15 / ₹25 layouts (demo) → the CTA charges exactly the tier price, downloads a
+    PDF with exactly one A4 page and no watermark, and the locked receipt’s
+    Download again, WhatsApp and Copy reference ID work. “Start a new CV” opens the
+    same reset dialog.
+18. Find my CV → Payment ID + checkout mobile restores a paid CV; a `?token=…` link
+    unlocks automatically. Fresher Clean CVs are not stored.
+19. Check 320, 360, 390, 414, 768, 1024 and 1440 px: no horizontal scroll, the
     photo sheet only appears below 600 px, the desktop rail sits beside the form,
-    the reset control fits the strip, the layout tabs and offer line stay readable
-    at 360 px, the palette cards stay between Back and the CTA on desktop and wrap
-    above them below 700 px, and the floating footer never covers the crop controls.
-19. Keyboard-only pass: Tab through the wizard, reset dialog focus/cancel, focus
+    the reset control fits the strip, the tier chips and note stay readable at
+    360 px, and the floating footer never covers the crop controls.
+20. Keyboard-only pass: Tab through the wizard, reset dialog focus/cancel, focus
     trap in the photo sheet, Escape closes it and returns focus to **Upload
-    photo**. In Preview, arrow keys move between layout tabs, Space/Enter selects,
-    then Tab to the palette cards and do the same; the ↺ button resets the colour.
+    photo**. In the preview grid arrow keys move between cards, Space/Enter selects,
+    and Escape closes the modal back to the form.
 
 ## Browser support
 

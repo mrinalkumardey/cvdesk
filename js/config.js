@@ -28,6 +28,14 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_v1jmZ2e9n1btoStWEDn4fw_0hjImNA2
  * Live checkout turns on automatically once the three values above are filled.
  * Force demo mode with `true` if you want to keep simulating payments even when
  * the project is configured (useful for staging).
+ *
+ * ── LIVE CHECKOUT (current state) ────────────────────────────────────────────
+ * `FORCE_DEMO_MODE` is `false`, so real Razorpay Checkout runs for the paid
+ * layouts. The live key id above must be paired with its secret, which lives
+ * only in the Supabase function environment:
+ *     supabase secrets set RAZORPAY_KEY_ID=… RAZORPAY_KEY_SECRET=…
+ * Keep `create-order` and `verify-payment` deployed. Set this back to `true`
+ * only for staging/demos — that simulates the payment and charges nothing.
  */
 const FORCE_DEMO_MODE = false;
 const LIVE_PAYMENTS_READY = Boolean(RAZORPAY_KEY_ID && SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
@@ -122,6 +130,14 @@ export const CONFIG = Object.freeze({
     draft: 'cvdesk.draft.v1',
     records: 'cvdesk.records.v1'
   },
+  /**
+   * How long a saved draft lives in this browser, in minutes. The draft is
+   * deleted automatically once it has not been written for this long, so a
+   * return visit days later starts with a clean form instead of a stale
+   * half-filled one. Paid records (Find my CV) are never expired — recovery
+   * must keep working.
+   */
+  draftRetentionMinutes: 30,
 
   /**
    * Keys written by earlier builds, newest first. They are copied to the

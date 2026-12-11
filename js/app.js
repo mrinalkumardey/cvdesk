@@ -230,11 +230,16 @@ let saveTimer = null;
 let lastFocused = null;
 /** False until the user taps a template card in the preview grid. */
 let userPickedTemplate = false;
+/** Set by restoreDraft() when a stale draft was deleted instead of restored. */
+let draftExpired = false;
 /**
  * Thumbnail cache for the comparison grid, keyed by a hash of the submitted CV
- * data. Re-opening the preview without editing anything reuses the rasters.
+ * data. Re-opening the preview without editing anything reuses the rasters, but
+ * only inside the draft retention window — a tab left open for hours must not
+ * keep serving previews rendered in the morning.
  */
-let thumbCache = { key: '', thumbs: {} };
+let thumbCache = { key: '', thumbs: {}, at: 0 };
+const THUMB_CACHE_TTL_MS = Math.max(1, Number(CONFIG.draftRetentionMinutes) || 30) * 60 * 1000;
 
 /* --------------------------------- helpers -------------------------------- */
 
@@ -619,7 +624,15 @@ function init() {
   goToStep(resumeStep(), { focus: false, scroll: false });
 
   els.autosave.textContent = hasAnyProgress() ? 'Saved ✓' : '';
+  els.autosave.title = `Draft kept for ${CONFIG.draftRetentionMinutes} minutes after your last edit.`;
   handleRecoveryToken();
+  if (draftExpired && !state.locked && !state.recoveryToken) {
+    toast(
+      `Your earlier draft was cleared after ${CONFIG.draftRetentionMinutes} minutes of inactivity. Start fresh — or use Find my CV if you already paid.`,
+      'info',
+      6000
+    );
+  }
   flushDraftOnUnload();
 
   if (CONFIG.demoMode) {
@@ -661,7 +674,9 @@ function showFileProtocolWarning() {
 }
 
 function restoreDraft() {
-  const draft = store.loadDraft();
+  const { draft, expired, hadContent } = store.loadDraftWithStatus();
+  // Only explain the empty form when the dropped draft actually held data.
+  draftExpired = expired && hadContent;
   state.cvData = draft ? mergeWithDefaults(draft) : createEmptyData();
 
   // Seed one work card so the form is immediately usable.
@@ -3108,7 +3123,12 @@ async function renderPreviewGrid(submission, request) {
   // `meta.updatedAt` changes on every buildSubmission() call, so it is left out
   // of the cache key; everything that affects the rendered sheet is included.
   const cacheKey = hashString(JSON.stringify({ ...submission, meta: undefined }));
-  if (thumbCache.key !== cacheKey) thumbCache = { key: cacheKey, thumbs: {}, fits: {} };
+  // The same data re-renders after the retention window, so an open tab cannot
+  // show previews rasterised hours ago.
+  const cacheStale = Date.now() - thumbCache.at > THUMB_CACHE_TTL_MS;
+  if (thumbCache.key !== cacheKey || cacheStale) {
+    thumbCache = { key: cacheKey, thumbs: {}, fits: {}, at: Date.now() };
+  }
   if (!thumbCache.fits) thumbCache.fits = {};
 
   const templates = listTemplates();

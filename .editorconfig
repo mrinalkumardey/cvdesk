@@ -1,0 +1,16 @@
+# Every source file in this repo is UTF-8 without a BOM. Line endings are left
+# alone here because they intentionally vary by file (the app pages use CRLF,
+# the SEO landing pages use LF).
+#
+# A previous tool re-saved css/style.css after decoding its UTF-8 bytes as
+# Windows-1252, which turned the full-width plus/minus, the check mark, the em
+# dash, the arrow and the curly quotes into two or three Latin-1 characters
+# each. Editors that honour this file keep writing UTF-8, so that cannot recur.
+# The glyphs used by CSS pseudo-elements are written as escapes (\FF0B \2212
+# \2713) and stay correct even if a file is saved in another encoding.
+
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true

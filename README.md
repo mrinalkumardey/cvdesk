@@ -12,7 +12,7 @@ dragging the folder onto Netlify or Vercel.
 | **Executive Experience** (`executive_corp`) | **₹25** | Watermarked thumbnail | **Midnight Gold** — experienced, bold header bar, competency grid, chronological roles |
 | **Tech Split** (`tech_split`) | **₹25** | Watermarked thumbnail | **Graphite Teal** — rounded dark rail, photo/initials badge, compact contact strip |
 | **Vanguard Crest** (`vanguard_crest`) | **₹25** | Watermarked thumbnail | **Heritage Navy** — top-left shield crest, right profile/contact block, single-column timeline |
-| **Executive Navy** (`executive_navy`) | **₹25** | Watermarked thumbnail | **Deep Navy Slate** — full-height deep navy rail under a light slate top banner |
+| **Executive Navy** (`executive_navy`) | **₹25** | Watermarked thumbnail | **Deep Navy Slate** — light slate monogram rail, ruled navy sections, tinted contact pill, node timeline |
 | **Centered Executive** (`centered_exec`) | **₹25** | Watermarked thumbnail | **Platinum Cobalt** — centered avatar/header, three-column achievements strip, full-width dividers |
 
 Each layout always renders in its own signature palette; there is no colour
@@ -111,10 +111,13 @@ prices are enforced server-side (see `TEMPLATE_PRICES_PAISE`).
 - **Free downloads skip payment.** Fresher Clean generates the clean PDF instantly
   and keeps your draft in the builder so you can edit and download again at no
   cost. **Structured Pro (₹15)** and the five **₹25** layouts run through the
-  Razorpay flow (simulated until the keys are added), producing a one-page A4 PDF,
+  Razorpay flow (live checkout), producing a one-page A4 PDF,
   a Reference ID, WhatsApp sharing and a read-only locked receipt view.
 - Drafts auto-save to `localStorage`; reloading resumes at the first incomplete
-  screen. Paid records can be recovered later.
+  screen. A draft is deleted automatically `CONFIG.draftRetentionMinutes`
+  (30 minutes) after the last edit — and the clearing is announced with a toast
+  — so a return visit days later starts clean instead of repopulating the form.
+  Paid records are never expired and can be recovered later.
 - Step 1 opens with a compact, professional trust pitch: ATS-friendly layouts,
   five guided auto-saved steps, WhatsApp-shareable PDFs, **one free layout** and
   trust chips (Easy Download, no card for the free CV, free preview, secure
@@ -159,7 +162,7 @@ terms.html            terms, tax-inclusive pricing, digital delivery, refund pol
 css/style.css         app chrome, preview comparison grid, footer, policy pages
 css/templates.css     A4 sheet, seven template layouts + palette tokens, @media print
 css/palettes.css      nine print-friendly CV palettes (.cv-palette--*)
-js/config.js          demo mode, site URL, Supabase/Razorpay keys, CDN URLs, limits
+js/config.js          live/demo switch, site URL, Supabase/Razorpay keys, CDN URLs, limits
 js/palettes.js        palette registry, per-layout signature palette defaults
 js/templates.js       template registry (7 layouts) + palette-aware HTML renderers
 js/cropper.js         in-place 300×300 JPEG cropper/compressor
@@ -175,7 +178,8 @@ apple-touch-icon.png  180px opaque iOS icon
 og-image.png          1200×630 social preview
 robots.txt            crawl rules + sitemap location
 sitemap.xml           public URLs for search engines
-netlify.toml          Netlify publish dir + demo noindex header + /supabase/* block
+netlify.toml          Netlify publish dir + /supabase/* block
+.editorconfig         UTF-8 + CRLF guard so source files are never mis-encoded
 .gitignore            local secrets, dependencies and OS noise
 ```
 
@@ -192,14 +196,23 @@ python -m http.server 5173
 `npx serve .` or the VS Code Live Server extension work too. The app shows a
 warning banner if it detects `file://`.
 
+All source files are UTF-8 without a BOM, and `.editorconfig` pins the charset
+for editors that honour it (line endings vary by file: app pages CRLF, SEO
+landing pages LF). Never re-save `css/`, `js/` or the HTML pages as ANSI /
+Windows-1252: that once turned the full-width plus/minus, the check mark and
+every em dash in `css/style.css` into runs of Latin-1 characters. The `content`
+values are now CSS escapes (`\FF0B`, `\2212`, `\2713`), which survive any
+encoding accident.
+
 ## Deploy
 
 The production target is **Netlify** with **Cloudflare** managing DNS for
 `cvdesk.in`.
 
 1. In Netlify, import the GitHub repository. `netlify.toml` supplies the publish
-   directory (`.`); leave the build command empty. No environment variables are
-   needed for the demo.
+   directory (`.`); leave the build command empty. Netlify needs no environment
+   variables — the Razorpay secret and the Supabase service key live in Supabase
+   Function secrets, and only the publishable key ships in `js/config.js`.
 2. Add `cvdesk.in` in Netlify → Domain management. Netlify also adds
    `www.cvdesk.in`; set the apex as the primary domain.
 3. In Cloudflare DNS, remove the old parked apex A/AAAA records and the old
@@ -211,9 +224,10 @@ The production target is **Netlify** with **Cloudflare** managing DNS for
 4. Let Netlify issue HTTPS before enabling the Cloudflare proxy. If the orange
    cloud is enabled later, set Cloudflare SSL/TLS to **Full (strict)** and test
    for redirect loops.
-5. `netlify.toml` currently sends `X-Robots-Tag: noindex, nofollow` so the
-   demo checkout cannot be indexed. Remove that header block only after the
-   paid Razorpay/Supabase flow is live.
+5. Indexing: `netlify.toml` no longer sends `X-Robots-Tag: noindex` — live
+   checkout is on, so `robots.txt` and `sitemap.xml` are public. Re-add a
+   `[[headers]]` block with that tag only if you ever deploy a staging copy that
+   must stay out of search results.
 
 `robots.txt` points crawlers at `https://cvdesk.in/sitemap.xml`; the canonical
 and Open Graph tags already reference `https://cvdesk.in/`.
@@ -236,11 +250,17 @@ Use the **publishable key** (`sb_publishable_…`), never the secret key. It is
 sent in the `apikey` header for REST, RPC and Storage calls via the shared
 `supabaseHeaders()` helper, so the app does not depend on the legacy anon JWT.
 
-**Demo → live is automatic.** Until the Razorpay key id **and** both Supabase
-values are filled, `CONFIG.demoMode` stays `true` and the Executive checkout is
-simulated (no money moves). Fill all three and the app switches to real Razorpay
-Checkout + server verification with no other code change. Set `FORCE_DEMO_MODE =
-true` to keep simulating on a configured project (for staging).
+**Live checkout is on.** `FORCE_DEMO_MODE` is `false` in `js/config.js`, the
+Razorpay key id is a live key and the Supabase project is provisioned, so the
+Executive/premium CTAs charge the real tier price. The prerequisites, all in
+place: `create-order` + `verify-payment` deployed, `RAZORPAY_KEY_ID` /
+`RAZORPAY_KEY_SECRET` set as function secrets, and the `save_cv_record`,
+`lookup_cv`, `lookup_cv_by_token` RPCs created with `cv_records` behind RLS.
+
+`CONFIG.demoMode` is still derived: clear any of the three public values and it
+falls back to the simulated flow automatically (no money moves, `DEMO-…` ids).
+Set `FORCE_DEMO_MODE = true` to simulate on a fully configured project — useful
+for staging, never for production.
 
 **Never** put `RAZORPAY_KEY_SECRET` in `js/config.js` — it belongs only in
 Supabase Function secrets. Template caps and PDF tuning (`scale`, JPEG quality,
@@ -466,8 +486,8 @@ load (newest set first), so nothing is lost across the renames.
   after the verified webhook.
 - `localStorage` recovery works on the same device/browser only. Cross-device
   recovery needs the Supabase project configured.
-- The demo payment is clearly logged to the console, naming the exact
-  `js/config.js` values to fill before live Razorpay can run.
+- In demo mode the simulated payment is logged to the console, naming the exact
+  `js/config.js` values that would switch that build to live Razorpay.
 
 ## QA checklist (Chrome DevTools mobile emulation)
 
@@ -500,7 +520,9 @@ load (newest set first), so nothing is lost across the renames.
     **Start over** empties every field, returns to Details, clears the stored
     draft (reloading starts fresh) and leaves paid Executive records under **Find my CV**.
 11. Reload → the draft restores and the wizard resumes at the first incomplete
-    screen (or the last screen when everything is complete).
+    screen (or the last screen when everything is complete). Set `meta.savedAt`
+    in `cvdesk.draft.v1` to more than 30 minutes ago and reload → the form opens
+    empty, the key is deleted and the “draft was cleared” toast explains why.
 12. Empty required data → Preview shows the inline summary, opens the first bad
     screen and focuses the field. Fix everything → the comparison grid fills with
     all seven thumbnails rendered from that data (never blank or sample layouts),
@@ -526,10 +548,11 @@ load (newest set first), so nothing is lost across the renames.
     `Firstname_Lastname_CV.pdf` immediately with no payment prompt, keeps the draft
     in the builder and shows a success toast. Edit a field and download again — it
     still costs nothing and produces a clean one-page PDF.
-17. ₹15 / ₹25 layouts (demo) → the CTA charges exactly the tier price, downloads a
-    PDF with exactly one A4 page and no watermark, and the locked receipt’s
-    Download again, WhatsApp and Copy reference ID work. “Start a new CV” opens the
-    same reset dialog.
+17. ₹15 / ₹25 layouts (live Razorpay) → the CTA opens checkout for exactly the
+    tier price, the paid PDF has exactly one A4 page and no watermark, and the
+    locked receipt’s Download again, WhatsApp and Copy reference ID work. “Start
+    a new CV” opens the same reset dialog. For a no-charge rehearsal, flip
+    `FORCE_DEMO_MODE` to `true` locally and use `DEMO-…` ids.
 18. Find my CV → Payment ID + checkout mobile restores a paid CV; a `?token=…` link
     unlocks automatically. Fresher Clean CVs are not stored.
 19. Check 320, 360, 390, 414, 768, 1024 and 1440 px: no horizontal scroll, the

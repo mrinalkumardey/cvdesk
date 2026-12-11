@@ -1,10 +1,9 @@
 [build]
   publish = "."
 
-# Keeps the demo-style deployment out of search results. Remove this header
-# block after the Razorpay key id + Supabase URL/publishable key are filled in
-# js/config.js and the create-order / verify-payment functions are deployed
-# (i.e. once live checkout is on).
+# Live checkout is on (js/config.js `FORCE_DEMO_MODE = false`), so the site is
+# indexable: robots.txt + sitemap.xml are intentionally public. The
+# X-Robots-Tag: noindex demo guard was removed when payments went live.
 
 # Keep the server-side function source out of the public site. Netlify would
 # otherwise publish everything in the repo (publish = "."). No secrets live in

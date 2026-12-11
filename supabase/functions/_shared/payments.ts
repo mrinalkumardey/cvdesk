@@ -27,6 +27,28 @@ export const TEMPLATE_PRICES_PAISE: Record<string, number> = {
   centered_exec: 2500 // ₹25
 };
 
+/** Layouts that never create an order. Kept here so unknown ids can be told apart. */
+export const FREE_TEMPLATE_IDS: ReadonlySet<string> = new Set(['fresher_clean']);
+
+/**
+ * How a layout is priced on this deployment.
+ *
+ *  - `paid`    → a Razorpay order is required; `paise` is the authoritative price
+ *  - `free`    → download immediately, no order
+ *  - `unknown` → the id is not in this function at all, i.e. the client is newer
+ *                than the deployed function. Redeploy create-order +
+ *                verify-payment after any price or layout change.
+ */
+export function templatePricing(templateId: string): {
+  kind: 'paid' | 'free' | 'unknown';
+  paise: number;
+} {
+  const paise = TEMPLATE_PRICES_PAISE[templateId];
+  if (typeof paise === 'number' && paise > 0) return { kind: 'paid', paise };
+  if (FREE_TEMPLATE_IDS.has(templateId)) return { kind: 'free', paise: 0 };
+  return { kind: 'unknown', paise: 0 };
+}
+
 export const corsHeaders: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',

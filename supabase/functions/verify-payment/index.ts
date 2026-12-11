@@ -86,6 +86,11 @@ Deno.serve(async (req: Request) => {
     const order = await orderResponse.json().catch(() => null);
     const templateUrl = String(order?.notes?.template_id ?? '');
     const expectedAmount = templateAmountPaise(templateUrl);
+    if (templateUrl && !expectedAmount) {
+      // Unknown id: the order predates a redeploy, so only the Razorpay checks
+      // above apply. Log it so a stale deployment is visible in the function logs.
+      console.warn('[verify-payment] unknown template id on order', templateUrl);
+    }
     if (orderResponse.ok && expectedAmount && Number(order?.amount) !== expectedAmount) {
       return json({ verified: false, error: 'Paid amount does not match the layout price.' }, 400);
     }

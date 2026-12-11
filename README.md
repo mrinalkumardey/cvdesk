@@ -262,6 +262,24 @@ falls back to the simulated flow automatically (no money moves, `DEMO-…` ids).
 Set `FORCE_DEMO_MODE = true` to simulate on a fully configured project — useful
 for staging, never for production.
 
+### Redeploy the functions after any price or layout change
+
+`js/templates.js` (browser) and `supabase/functions/_shared/payments.ts` (server)
+both define the tier prices, and the server is the source of truth. When the two
+drift, checkout answers **“This layout does not require payment.”** for a layout
+the comparison grid is happily selling — that is what a stale deployment looks
+like, and it silently breaks every newly priced layout.
+
+```bash
+node tools/check-prices.mjs        # fails when the two maps disagree
+supabase functions deploy create-order verify-payment
+```
+
+`create-order` distinguishes a genuinely free layout from an id this deployment
+has never seen (`"…is not available for checkout yet…"`, logged with the id), so
+a stale deploy shows up in the function logs instead of masquerading as “free”.
+
+
 **Never** put `RAZORPAY_KEY_SECRET` in `js/config.js` — it belongs only in
 Supabase Function secrets. Template caps and PDF tuning (`scale`, JPEG quality,
 A4 size) also live in this file.
@@ -552,7 +570,9 @@ load (newest set first), so nothing is lost across the renames.
     tier price, the paid PDF has exactly one A4 page and no watermark, and the
     locked receipt’s Download again, WhatsApp and Copy reference ID work. “Start
     a new CV” opens the same reset dialog. For a no-charge rehearsal, flip
-    `FORCE_DEMO_MODE` to `true` locally and use `DEMO-…` ids.
+    `FORCE_DEMO_MODE` to `true` locally and use `DEMO-…` ids. If any paid card
+    answers **“This layout does not require payment.”**, the deployed functions
+    are stale — run `node tools/check-prices.mjs` and redeploy them.
 18. Find my CV → Payment ID + checkout mobile restores a paid CV; a `?token=…` link
     unlocks automatically. Fresher Clean CVs are not stored.
 19. Check 320, 360, 390, 414, 768, 1024 and 1440 px: no horizontal scroll, the

@@ -14,7 +14,7 @@ import {
   preflight,
   razorpayAuth,
   readRazorpayKeys,
-  templateAmountPaise
+  templatePricing
 } from '../_shared/payments.ts';
 
 Deno.serve(async (req: Request) => {
@@ -34,10 +34,23 @@ Deno.serve(async (req: Request) => {
   }
 
   const templateId = String(body.template_id ?? '');
-  const amountPaise = templateAmountPaise(templateId);
-  if (!amountPaise) {
+  const pricing = templatePricing(templateId);
+
+  if (pricing.kind === 'free') {
     return json({ error: 'This layout does not require payment.' }, 400);
   }
+
+  // The browser is selling a layout this deployment has never heard of: prices
+  // or ids changed without redeploying. Say so instead of pretending it is free.
+  if (pricing.kind === 'unknown') {
+    console.error('[create-order] unknown template id', templateId);
+    return json(
+      { error: 'This layout is not available for checkout yet. Please pick another layout.' },
+      400
+    );
+  }
+
+  const amountPaise = pricing.paise;
 
   // Early tamper check: the client sends the price it showed, but the server
   // amount above is the source of truth.

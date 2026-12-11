@@ -636,8 +636,125 @@ function renderVanguardCrest(cvData) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 6. Executive Navy — ₹25 (deep navy rail + light slate banner)              */
+/* 6. Executive Navy — ₹25 (light slate monogram rail + ruled navy sections)  */
 /* -------------------------------------------------------------------------- */
+
+/**
+ * Contact glyphs for the tinted pill under the name. The paid PDF rasterises
+ * this markup with html2canvas, so every icon is an inline SVG with explicit
+ * pixel dimensions and a literal stroke colour — a serialised SVG cannot read
+ * CSS custom properties. The hex mirrors `--cv-accent` (#1e3a8a) of the fixed
+ * `navy` palette in css/palettes.css.
+ */
+const NAVY_CONTACT_ICONS = Object.freeze({
+  phone:
+    '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  email: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/>',
+  location:
+    '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  linkedin:
+    '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+  portfolio:
+    '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>'
+});
+
+function navyContactIcon(name) {
+  const paths = NAVY_CONTACT_ICONS[name];
+  if (!paths) return '';
+  return `<svg class="en-contact__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
+}
+
+/** Tinted contact pill: icon + value pairs joined by the shared bullet rule. */
+function navyContactBar(personal = {}) {
+  const entries = [
+    ['phone', String(personal.phone ?? '').trim()],
+    ['email', String(personal.email ?? '').trim()],
+    ['location', fullAddress(personal)],
+    ['linkedin', String(personal.linkedin ?? '').trim()],
+    ['portfolio', String(personal.portfolio ?? '').trim()]
+  ].filter(([, value]) => value !== '');
+
+  if (!entries.length) return '';
+  return `<p class="en-contact">${entries
+    .map(
+      ([icon, value]) =>
+        `<span class="en-contact__item">${navyContactIcon(icon)}<span>${escapeHtml(
+          value
+        )}</span></span>`
+    )
+    .join('<span class="cv-sep" aria-hidden="true">•</span>')}</p>`;
+}
+
+/** Rail education: degree in bold over a compact "institution | year | score" line. */
+function navyEducationList(items) {
+  return toArray(items)
+    .map((entry) => {
+      const meta = [entry.institution, entry.year, entry.score]
+        .map((value) => String(value ?? '').trim())
+        .filter(Boolean)
+        .join(' | ');
+      return `<div class="en-edu">
+        <span class="en-edu__degree">${escapeHtml(entry.degree || 'Qualification')}</span>
+        ${meta ? `<span class="en-edu__meta">${escapeHtml(meta)}</span>` : ''}
+      </div>`;
+    })
+    .join('');
+}
+
+/** Node timeline: role in bold, "Company (dates)" beneath, then the bullets. */
+function navyTimeline(items) {
+  return `<div class="en-timeline">${toArray(items)
+    .map((job) => {
+      const company = String(job.company ?? '').trim();
+      const dates = dateRange(job);
+      const meta = [
+        company ? escapeHtml(company) : '',
+        dates ? `<span class="en-entry__dates">(${dates})</span>` : ''
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return `<div class="en-entry">
+        <span class="en-entry__node" aria-hidden="true"></span>
+        <div class="en-entry__title">${escapeHtml(job.title)}</div>
+        ${meta ? `<div class="en-entry__meta">${meta}</div>` : ''}
+        ${bullets(job.bullets)}
+      </div>`;
+    })
+    .join('')}</div>`;
+}
+
+/** Projects as "**Title** — first bullet"; any further bullets sit beneath. */
+function navyProjects(items) {
+  return `<ul class="en-projects">${toArray(items)
+    .map((project) => {
+      const [lead, ...rest] = toArray(project.bullets);
+      const year = String(project.year ?? '').trim();
+      const title = `<strong class="en-projects__title">${escapeHtml(project.title)}</strong>${
+        year ? ` <span class="en-projects__year">(${escapeHtml(year)})</span>` : ''
+      }`;
+      return `<li>${title}${lead ? ` — ${escapeHtml(lead)}` : ''}${
+        rest.length ? bullets(rest) : ''
+      }</li>`;
+    })
+    .join('')}</ul>`;
+}
+
+/** Declaration under a ruled heading with a signature line (no tinted card). */
+function navyDeclaration(cvData) {
+  const declaration = cvData.declaration || {};
+  const text = String(declaration.text || '').trim();
+  if (!declaration.enabled || !text) return '';
+  const place = placeLabel(cvData.personal);
+  const name = escapeHtml(cvData.personal?.fullName || '');
+  return `<section class="cv-sec en-decl">
+    <h2 class="cv-h2">Declaration</h2>
+    <p class="cv-text">${escapeHtml(text)}</p>
+    <div class="en-sign">
+      <span>${place ? `Place: ${escapeHtml(place)}` : ''}</span>
+      <span>Signature: <strong>${name}</strong></span>
+    </div>
+  </section>`;
+}
 
 function renderExecutiveNavy(cvData) {
   const personal = cvData.personal || {};
@@ -647,40 +764,27 @@ function renderExecutiveNavy(cvData) {
   const skills = toArray(cvData.skills);
   const languages = languageLabels(cvData.languages);
   const certifications = toArray(cvData.certifications);
+  const education = toArray(cvData.education);
+  const details = detailBits(personal);
 
-  const banner = `<header class="en-banner">
-    <div class="en-banner__id">
-      <h1 class="en-name">${escapeHtml(personal.fullName)}</h1>
-      ${roleLine(personal.targetRole, 'en-role')}
-    </div>
-    <div class="en-banner__contact">
-      ${contactStrip([personal.phone, personal.email], 'en-contact')}
-      ${contactStrip([personal.linkedin, personal.portfolio], 'en-contact en-contact--links')}
-    </div>
+  const header = `<header class="en-head">
+    <h1 class="en-name">${escapeHtml(personal.fullName)}</h1>
+    ${roleLine(personal.targetRole, 'en-role')}
+    ${navyContactBar(personal)}
   </header>`;
-
-  const contactRows = [
-    ['Location', fullAddress(personal)],
-    ...detailBits(personal)
-  ].filter(([, value]) => String(value ?? '').trim() !== '');
 
   const rail = `<aside class="en-rail">
     ${avatarBadge(personal, 'en-avatar')}
     ${
-      contactRows.length
-        ? `<h2 class="en-rail-h2">Contact</h2><div class="en-rail-contact">${contactRows
-            .map(
-              ([label, value]) =>
-                `<div class="en-rail-row"><span class="en-rail-label">${escapeHtml(
-                  label
-                )}</span><span class="en-rail-value">${escapeHtml(value)}</span></div>`
-            )
-            .join('')}</div>`
+      education.length
+        ? `<h2 class="en-rail-h2">Education</h2><div class="en-edu-list">${navyEducationList(
+            education
+          )}</div>`
         : ''
     }
     ${
       skills.length
-        ? `<h2 class="en-rail-h2">Skills</h2><ul class="en-rail-list">${skills
+        ? `<h2 class="en-rail-h2">Skills &amp; Tools</h2><ul class="en-rail-list">${skills
             .map((skill) => `<li>${escapeHtml(skill)}</li>`)
             .join('')}</ul>`
         : ''
@@ -699,20 +803,32 @@ function renderExecutiveNavy(cvData) {
             .join('')}</ul>`
         : ''
     }
+    ${
+      details.length
+        ? `<h2 class="en-rail-h2">Personal Details</h2><div class="en-rail-details">${details
+            .map(
+              ([label, value]) =>
+                `<div class="en-rail-detail"><span class="en-rail-detail__label">${escapeHtml(
+                  label
+                )}</span><span class="en-rail-detail__value">${escapeHtml(value)}</span></div>`
+            )
+            .join('')}</div>`
+        : ''
+    }
   </aside>`;
 
   const main = `<div class="en-main">
-    ${section('Professional Profile', `<p class="cv-text">${escapeHtml(cvData.summary)}</p>`)}
-    ${jobs.length ? section('Professional Experience', nodeEntries(jobs, 'en')) : ''}
-    ${section('Education', educationTable(cvData.education))}
-    ${projects.length ? section('Academic Projects', nodeEntries(projects, 'en', 'project')) : ''}
-    ${declarationBlock(cvData)}
+    ${header}
+    ${section('Professional Summary', `<p class="cv-text">${escapeHtml(cvData.summary)}</p>`)}
+    ${jobs.length ? section('Work Experience', navyTimeline(jobs)) : ''}
+    ${projects.length ? section('Key Projects', navyProjects(projects)) : ''}
+    ${navyDeclaration(cvData)}
   </div>`;
 
   return `<article class="cv-page cv-navy ${paletteClass(
     cvData.paletteId,
     'executive_navy'
-  )}">${banner}<div class="en-body">${rail}${main}</div></article>`;
+  )}"><div class="en-sheet">${rail}${main}</div></article>`;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -883,9 +999,9 @@ export const TEMPLATES = Object.freeze([
     free: false,
     price: 25,
     listPrice: 0,
-    note: 'Navy Rail | Slate Banner',
-    blurb: 'Full-height deep navy rail beneath a light slate banner with the name and contacts.',
-    features: Object.freeze(['Full-height navy rail', 'Slate top banner', 'Labelled contact block']),
+    note: 'Circle Monogram | Ruled Navy Sections',
+    blurb: 'Light slate monogram rail beside ruled navy sections, a tinted contact pill and a node timeline.',
+    features: Object.freeze(['Circle monogram rail', 'Tinted contact pill', 'Ruled navy sections']),
     badge: 'Premium',
     docTitle: 'Navy',
     render: renderExecutiveNavy

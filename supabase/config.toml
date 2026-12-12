@@ -1,0 +1,22 @@
+# Supabase CLI project configuration.
+#
+# `project_id` links this folder to the hosted project (the one js/config.js
+# points at), so `supabase functions deploy` works without --project-ref.
+#
+# The two function blocks pin JWT verification OFF. That is what the static site
+# relies on: it calls the functions with only the publishable key in the
+# `apikey` header and no signed-in user token. Without this file a deploy (CLI,
+# CI or the GitHub integration) can silently re-enable verification and every
+# checkout starts answering "401 Unauthorized".
+#
+# Secrets are NOT stored here. They live in the project:
+#   supabase secrets set RAZORPAY_KEY_ID=… RAZORPAY_KEY_SECRET=…
+#   supabase secrets set SUPABASE_SERVICE_ROLE_KEY=…
+
+project_id = "mgasugatgngrlqkcmkuv"
+
+[functions.create-order]
+verify_jwt = false
+
+[functions.verify-payment]
+verify_jwt = false

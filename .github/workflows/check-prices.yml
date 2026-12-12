@@ -1,0 +1,44 @@
+name: Price map guard
+
+# js/templates.js (browser) and supabase/functions/_shared/payments.ts (server)
+# each define what a layout costs. When they drift, checkout silently rejects a
+# paid layout with "This layout does not require payment." — the bug that made
+# the Rs 15 Structured Pro and four Rs 25 layouts unpurchasable. This guard runs
+# on every change that can touch either map.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'js/**'
+      - 'supabase/functions/**'
+      - 'tools/check-prices.mjs'
+      - '.github/workflows/check-prices.yml'
+  pull_request:
+    paths:
+      - 'js/**'
+      - 'supabase/functions/**'
+      - 'tools/check-prices.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prices:
+    name: Client vs server prices
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Price maps must agree
+        run: node tools/check-prices.mjs
+
+      - name: Browser modules must parse
+        run: for file in js/*.js; do node --check "$file"; done

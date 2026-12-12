@@ -11,13 +11,13 @@ on:
     branches: [main]
     paths:
       - 'js/**'
-      - 'supabase/functions/**'
+      - 'supabase/**'
       - 'tools/check-prices.mjs'
       - '.github/workflows/check-prices.yml'
   pull_request:
     paths:
       - 'js/**'
-      - 'supabase/functions/**'
+      - 'supabase/**'
       - 'tools/check-prices.mjs'
   workflow_dispatch:
 
